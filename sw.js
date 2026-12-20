@@ -1,5 +1,5 @@
 /* Service worker : garde l'app et les fichiers de la carte pour un usage sans réseau */
-const V="carte-v3";
+const V="carte-v4";
 const SHELL=["./","index.html","lib/maplibre-gl.js","lib/maplibre-gl.css","lib/pmtiles.js","data/voyage.json","data/carte.json","data/fonts.json","data/masque.json","sat/index.json","manifest.webmanifest","icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
