@@ -525,7 +525,11 @@ async function bootDesk(){let desk=null;try{desk=await window.claude?.use?.("des
  if(ist=="available")return hdSay("Vue niveau rue et relief fin : installe la carte comme app.","Installer",async()=>{const r=await desk.install.request().catch(()=>"failed");if(r=="installed")hdSay("Installée : ouvre « Carte du voyage au Japon » dans tes apps.",desk.install.open?"Ouvrir":null,()=>desk.install.open())});
  if(ist=="installed"&&desk.install.open)return hdSay("Vue niveau rue disponible dans l'app installée.","Ouvrir l'app",()=>desk.install.open().catch(()=>{}));
 }
-if(WEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* mises à jour : l'app installée vérifie le site à chaque ouverture et se recharge seule quand une nouvelle version arrive */
+if(WEB&&"serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloading){reloading=true;location.reload()}});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{const chk=()=>reg.update().catch(()=>{});chk();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")chk()});setInterval(chk,5*60*1000)}).catch(()=>{})}
 /* ================= calendrier Google « famille menu » ================= */
 const SRV="Google Calendar",CANDS={cals:["list_calendars","list_gcal_calendars"],evs:["list_events","list_gcal_events"]};
 const say=(m,err)=>{const st=$("calstatus");st.hidden=!m;st.textContent=m||"";st.className="status"+(err?" err":"")};
