@@ -138,6 +138,32 @@ button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visibl
 .cd.trip{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .cd.trip .n{color:var(--ink)}
 .ev{display:block;width:100%;padding:2px 5px;border:0;border-radius:4px;border-left:2px solid var(--c,var(--mute));background:rgba(0,0,0,.25);color:var(--ink);font:500 11.5px/1.25 -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;cursor:pointer}
+
+.leg{display:flex;align-items:center;gap:7px;width:100%;min-height:36px;padding:4px 14px 4px 66px;border:0;border-top:.5px solid var(--line);background:rgba(255,255,255,.025);color:var(--mute);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;flex-wrap:wrap}
+.leg[hidden]{display:none}
+.leg svg{flex:none}
+.leg small{font-size:12.5px;font-weight:500}
+.lp{font-style:normal;padding:1px 7px;border-radius:5px;background:var(--l);color:#fff;font-size:11.5px;text-shadow:0 0 2px rgba(0,0,0,.4)}
+.itin{margin-top:10px;padding:12px;border-radius:12px;background:var(--card)}
+.itin[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;border-radius:10px;background:var(--soft)}
+.seg button{min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16)}
+.seg button:disabled{opacity:.4}
+.ires{margin-top:10px;font-size:14px;color:var(--mute)}
+.isum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--ink)}
+.isum b{font-size:24px;font-weight:700}
+.isum span{color:var(--mute);font-size:13.5px}
+.legs{list-style:none;margin:10px 0 0;padding:0}
+.lg{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-top:.5px solid var(--line);color:var(--ink);font-size:14px;line-height:1.35}
+.lg svg{margin-top:2px;color:var(--mute)}
+.lg small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.lg .bar{display:block;width:6px;margin:2px auto;border-radius:3px;background:var(--l)}
+.lg .ln{color:var(--l);filter:brightness(1.25)}
+.lg .op{display:block;margin:0 0 2px}
+.jpn{color:var(--mute);font-size:.9em;font-family:"Zen Kaku Gothic New",-apple-system,sans-serif}
+.inote{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+.inote a{color:var(--acc);font-weight:600;text-decoration:none}
 /* téléphone (Safari et app sur l'écran d'accueil) */
 @media(max-width:900px){
  html,body{overflow:hidden;overscroll-behavior:none}
@@ -189,7 +215,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visibl
 <div class="mapbox" id="mapwrap">
 <div id="map" role="region" aria-label="Carte satellite"></div>
 <div class="card" id="card" hidden></div>
-<div class="ctl"><button id="b3d" aria-pressed="false" title="Relief en 3D">3D</button><button id="broads" aria-pressed="false" title="Routes et trains" aria-label="Routes et trains"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button><button id="bfit" title="Voir tout le voyage" aria-label="Voir tout le voyage"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="ctl"><button id="b3d" aria-pressed="false" title="Relief en 3D">3D</button><button id="broads" aria-pressed="true" title="Transports en commun" aria-label="Transports en commun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2"/></svg></button><button id="bfit" title="Voir tout le voyage" aria-label="Voir tout le voyage"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div class="hd" id="hd" hidden role="status"></div>
 <div id="sat" style="position:fixed;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden"></div>
 <div class="load" id="load">Chargement…</div>
@@ -265,14 +291,14 @@ function renderTimeline(){
  for(const d of DAYS){const e=ETAPES.get(d.etape)||{nom:d.etape,couleur:"#888"};
   if(d.etape!==last){parts.push(`<div class="stage" data-s="${esc(d.etape)}" style="--c:${esc(e.couleur)}"><h2>${esc(e.nom)}</h2><span>J${e.from+1} à J${e.to+1}</span></div>${e.intro?`<div class="sintro">${esc(e.intro)}</div>`:""}`);last=d.etape}
   const cal=calEvents.filter(ev=>dkey(ev.day)===d.key);
-  parts.push(`<section class="day" id="day-${d.i}" data-d="${d.i}" style="--c:${esc(e.couleur)}"><div class="dh" data-d="${d.i}"><span class="n">J${d.i+1}</span><span><b>${esc(d.titre)}</b><small>${fmtDay(d.date)}</small></span></div>${d.items.map(itemHtml).join("")}${cal.map(ev=>`<button class="it cal-ev" data-cal="${calEvents.indexOf(ev)}" style="--c:var(--acc)"><span class="h">${esc(ev.hm)}</span><span><b>${esc(ev.title)}</b><small>Agenda famille menu${ev.loc?" · "+esc(ev.loc):""}</small></span></button>`).join("")}</section>`);
+  parts.push(`<section class="day" id="day-${d.i}" data-d="${d.i}" style="--c:${esc(e.couleur)}"><div class="dh" data-d="${d.i}"><span class="n">J${d.i+1}</span><span><b>${esc(d.titre)}</b><small>${fmtDay(d.date)}</small></span></div>${d.items.map((it,k)=>{const nx=d.items.slice(k+1).find(o=>o.lieu);return itemHtml(it)+(it.lieu&&nx&&nx.lieu!==it.lieu&&it.lieu.type!="aeroport"?`<button class="leg" hidden data-a="${esc(it.lieu.id)}" data-b="${esc(nx.lieu.id)}"></button>`:"")}).join("")}${cal.map(ev=>`<button class="it cal-ev" data-cal="${calEvents.indexOf(ev)}" style="--c:var(--acc)"><span class="h">${esc(ev.hm)}</span><span><b>${esc(ev.title)}</b><small>Agenda famille menu${ev.loc?" · "+esc(ev.loc):""}</small></span></button>`).join("")}</section>`);
  }
  const ideas=(V.idees||[]).map(id=>LIEUX.get(id)).filter(Boolean);
  const unplanned=V.lieux.filter(l=>l.type!="aeroport"&&!l.days.length&&!ideas.includes(l));
  const all=[...ideas,...unplanned];
  if(all.length)parts.push(`<div class="ideas"><b>Idées pas encore placées</b>${all.map(l=>`<button data-l="${esc(l.id)}">${esc(l.nom)}</button>`).join("<br>")}</div>`);
  parts.push(`<div class="note">${esc(V.note||"")}</div>`);
- $("tl").innerHTML=parts.join("");applyFilterClasses();markSel();
+ $("tl").innerHTML=parts.join("");applyFilterClasses();markSel();fillLegs().catch(()=>{});
 }
 function applyFilterClasses(){
  const tl=$("tl");for(const b of tl.querySelectorAll(".it[data-i]")){b.classList.toggle("dim",!visibleItem(ITEMS[+b.dataset.i]))}
@@ -284,6 +310,7 @@ function markSel(){
  if(selDay>=0){const s=$("day-"+selDay);if(s)s.classList.add("on")}
 }
 $("tl").addEventListener("click",e=>{
+ const lg=e.target.closest(".leg[data-a]");if(lg){const A=LIEUX.get(lg.dataset.a);if(PHONE.matches)snapTo(0);selectLieu(lg.dataset.b,false);openItin(sel,A);return}
  if(PHONE.matches&&e.target.closest(".it,.dh,.ideas button")&&snapI>0)snapTo(0);
  const it=e.target.closest(".it[data-i]");if(it){const o=ITEMS[+it.dataset.i];selDay=o.day;if(o.lieu)selectLieu(o.lieu.id,true);else{showDay(o.day)}return}
  const ce=e.target.closest(".it[data-cal]");if(ce){const ev=calEvents[+ce.dataset.cal];if(ev.place)selectLieu(ev.place,true);return}
@@ -303,11 +330,13 @@ function renderCard(){
  const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const pour=l.type!="aeroport"?V.voyageurs.filter(w=>l.envies.some(x=>w.envies.includes(x))).map(w=>w.nom).join(", "):"";
  c.innerHTML=`<div class="ch"><h2>${esc(l.nom)}</h2><div class="jp"><span>${esc(l.jp)}</span> · <i>${esc(e.nom||"")}</i></div><button class="x" id="cx" aria-label="Fermer">✕</button></div>
- <div class="cb"><div class="acts"><a class="go" href="https://maps.apple.com/?daddr=${l.lat},${l.lon}" target="_blank" rel="noopener">${ico('<path d="M3 11 21 3l-8 18-2-8-8-2Z"/>')}Y aller</a>${l.type!="aeroport"?`<button id="cstar" class="${stars.has(l.id)?"on":""}" aria-pressed="${stars.has(l.id)}">${ico(`<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z" ${stars.has(l.id)?'fill="currentColor"':""}/>`)}${stars.has(l.id)?"On garde":"Garder"}</button>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}" target="_blank" rel="noopener">${ico('<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/>')}Google Maps</a></div>
+ <div class="cb"><div class="acts"><button class="go" id="citin">${ico('<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2"/>')}Itinéraire</button>${l.type!="aeroport"?`<button id="cstar" class="${stars.has(l.id)?"on":""}" aria-pressed="${stars.has(l.id)}">${ico(`<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z" ${stars.has(l.id)?'fill="currentColor"':""}/>`)}${stars.has(l.id)?"On garde":"Garder"}</button>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}" target="_blank" rel="noopener">${ico('<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/>')}Google Maps</a></div>
  <div class="meta">${l.choix?'<span style="color:var(--gold)">★ Votre choix</span>':""}${l.envies.map(k=>`<span style="color:${esc(envieColor(k))}">${esc(V.envies[k]?.nom||k)}</span>`).join("")}${l.duree?`<span>${esc(l.duree)}</span>`:""}</div>
  <div class="sec"><small>${days?"Prévu":"Programme"}</small><p>${days?esc(days):"Pas encore placé dans le programme."}</p></div>
  <div class="sec"><small>À propos</small><p>${esc(l.description)}</p></div>${l.conseil?`<div class="sec tip"><small>Bon à savoir</small><p>${esc(l.conseil)}</p></div>`:""}
  ${pour?`<div class="sec"><small>Pour</small><p>${esc(pour)}</p></div>`:""}</div>`;
+ const box=document.createElement("div");box.id="itin";box.className="itin";box.hidden=true;c.querySelector(".acts").after(box);
+ $("citin").onclick=()=>{if(box.hidden)openItin(l);else{box.hidden=true;itinOn=null;drawItin(null)}};
  c.hidden=false;$("cx").onclick=()=>selectLieu(null);c.style.transform="";
  {const h=c.querySelector(".ch");let y0=0,id=null;h.onpointerdown=e=>{if(!PHONE.matches||e.target.closest("button"))return;id=e.pointerId;y0=e.clientY;c.classList.add("drag");h.setPointerCapture(id)};
   h.onpointermove=e=>{if(e.pointerId===id)c.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
@@ -315,7 +344,7 @@ function renderCard(){
  const s=$("cstar");if(s)s.onclick=()=>{stars.has(l.id)?stars.delete(l.id):stars.add(l.id);saveStars();renderCard();renderTimeline()};
 }
 function selectLieu(id,fly){
- const prev=sel;sel=id?LIEUX.get(id)||null:null;
+ const prev=sel;sel=id?LIEUX.get(id)||null:null;if(prev!==sel){itinOn=null;drawItin(null)}
  if(mapReady){if(prev)map.setFeatureState({source:"places",id:prev._fid},{sel:false});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})}
  renderCard();markSel();
  if(sel&&fly&&map)map.flyTo({center:[sel.lon,sel.lat],zoom:Math.max(map.getZoom(),sel.etape=="tokyo"?13:12),padding:padding(),duration:1300,essential:true});
@@ -338,6 +367,95 @@ function layoutPhone(){const cal=$("cal"),tl=$("tl"),app=document.querySelector(
  $("grab").addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();snapTo(snapI==2?0:snapI+1)}});
  $("q").addEventListener("focus",()=>snapTo(2));
  PHONE.addEventListener("change",layoutPhone);addEventListener("resize",raf(()=>{if(PHONE.matches)snapTo(snapI)}));}
+/* ================= transports en commun : réseau ferré du Japon (MLIT N02) et itinéraires calculés dans l'app ================= */
+let TR=null,TRP=null,itinOn=null;
+const TRAIN_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2M8.5 13.2h0M15.5 13.2h0"/></svg>';
+const WALK_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l3-4 4 1 3 3M11 15l-1-5"/></svg>';
+function loadTransit(){if(!TRP)TRP=getF("data/transit.json").then(r=>r.json()).then(d=>{
+ const st=d.st.map(([jp,ro,g,li,x,y],i)=>({i,jp,ro,g,li,x,y,adj:[]}));const groups=new Map(),grid=new Map();
+ for(const s of st){(groups.get(s.g)||groups.set(s.g,[]).get(s.g)).push(s.i);const k=((s.x*50)|0)+":"+((s.y*50)|0);(grid.get(k)||grid.set(k,[]).get(k)).push(s.i)}
+ const lines=d.lines.map(([jp,op,fr,opfr,t,ot,col])=>({jp,op,fr,opfr,t,ot,col:col||(ot==1?"#3a8dff":t==11?"#34c759":ot==3||/地下鉄|Metro/.test(op+opfr)?"#bf5af2":t>=21?"#ff9f0a":"#ff6b6b")}));
+ const edges=d.e.map(([a,b,len,flat],k)=>{const li=st[a].li;if(!/観光/.test(lines[li].jp)){st[a].adj.push([b,len,k]);st[b].adj.push([a,len,k])}return{a,b,len,flat,li}});
+ TR={st,groups,grid,lines,edges};return TR});return TRP}
+const mDist=(ax,ay,bx,by)=>{const k=Math.cos((ay+by)/2*Math.PI/180);return Math.hypot((ax-bx)*k,ay-by)*111195};
+const walkMin=d=>d*1.3/80;
+function near(x,y,r){const out=[],cx=(x*50)|0,cy=(y*50)|0,n=Math.ceil(r/1900);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const c=TR.grid.get((cx+i)+":"+(cy+j));if(c)for(const s of c){const S=TR.st[s],d=mDist(x,y,S.x,S.y);if(d<=r)out.push([s,d])}}return out}
+function rideMin(e){const L=TR.lines[e.li];const km=e.len/1000;let v;if(L.ot==1)v=210;else if(L.t==13)v=10;else if(L.t>=21)v=24;else if(L.t==11)v=e.len>4000?85:42;else v=e.len>4000?60:36;return km/v*60+(L.ot==1?3:.5)}
+function edgeGeo(e,rev){const f=e.flat,p=[];let x=0,y=0;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];p.push([x/1e5,y/1e5])}return rev?p.reverse():p}
+class Heap{constructor(){this.a=[]}push(v){const a=this.a;a.push(v);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i;const L=2*i+1,R=L+1;if(L<a.length&&a[L][0]<a[m][0])m=L;if(R<a.length&&a[R][0]<a[m][0])m=R;if(m==i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return t}get size(){return this.a.length}}
+function planRoute(A,B){
+ const direct=mDist(A[0],A[1],B[0],B[1]),walkOnly={min:walkMin(direct),legs:[{k:"walk",min:walkMin(direct),m:direct,geo:[A,B],to:null}],walk:direct,changes:0};
+ if(direct<800)return walkOnly;
+ let R0=1500,starts=near(A[0],A[1],R0);if(!starts.length)starts=near(A[0],A[1],R0=4000);
+ let ends=near(B[0],B[1],1500);if(!ends.length)ends=near(B[0],B[1],4000);if(!starts.length||!ends.length)return walkOnly;
+ const endMap=new Map(ends),N=TR.st.length,cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),how=new Array(N),h=new Heap();
+ for(const[s,d]of starts){const c=walkMin(d)+4;if(c<cost[s]){cost[s]=c;how[s]=["start",d];h.push([c,s])}}
+ let best=Infinity,bestS=-1;
+ while(h.size){const[c,u]=h.pop();if(c>cost[u])continue;if(c>=best)break;
+  const ed=endMap.get(u);if(ed!==undefined){const t=c+walkMin(ed);if(t<best){best=t;bestS=u}}
+  const U=TR.st[u];
+  for(const[v,len,k]of U.adj){const nc=c+rideMin(TR.edges[k]);if(nc<cost[v]){cost[v]=nc;prev[v]=u;how[v]=["ride",k];h.push([nc,v])}}
+  for(const v of TR.groups.get(U.g)){if(v==u)continue;const nc=c+(TR.lines[U.li].ot==1&&TR.lines[TR.st[v].li].ot==1?1:5);if(nc<cost[v]){cost[v]=nc;prev[v]=u;how[v]=["xfer",0];h.push([nc,v])}}
+  for(const[v,d]of near(U.x,U.y,350)){const V=TR.st[v];if(V.g==U.g||V.li==U.li)continue;const nc=c+walkMin(d)+5;if(nc<cost[v]){cost[v]=nc;prev[v]=u;how[v]=["xfer",d];h.push([nc,v])}}}
+ if(bestS<0||(direct<2500&&walkOnly.min<=best))return walkOnly;
+ const chain=[];for(let s=bestS;s>=0;s=prev[s])chain.unshift(s);
+ const legs=[],S0=TR.st[chain[0]];legs.push({k:"walk",m:how[chain[0]][1],min:walkMin(how[chain[0]][1]),geo:[A,[S0.x,S0.y]],to:S0});
+ for(let i=1;i<chain.length;i++){const s=chain[i],[t,k]=how[s],P=TR.st[chain[i-1]],S=TR.st[s];
+  if(t=="ride"){const e=TR.edges[k],g=edgeGeo(e,e.a!==chain[i-1]);const last=legs[legs.length-1];
+   const shin=last.k=="ride"&&TR.lines[last.li].ot==1&&TR.lines[e.li].ot==1&&last.to.g===P.g;if(shin)last.li=e.li;
+   if(last.k=="ride"&&(last.li==e.li||shin)){last.to=S;last.stops++;last.min+=rideMin(e);last.geo.push(...g.slice(1));last.m+=e.len}
+   else legs.push({k:"ride",li:e.li,from:P,to:S,stops:1,min:rideMin(e),geo:g,m:e.len})}
+  else if(k>0)legs.push({k:"walk",m:k,min:walkMin(k),geo:[[P.x,P.y],[S.x,S.y]],to:S,xfer:true})}
+ const SL=TR.st[bestS],de=endMap.get(bestS);legs.push({k:"walk",m:de,min:walkMin(de),geo:[[SL.x,SL.y],B],to:null});
+ const rides=legs.filter(l=>l.k=="ride");
+ return{min:best,legs:legs.filter(l=>l.k=="ride"||l.m>40),changes:Math.max(0,rides.length-1),walk:legs.filter(l=>l.k=="walk").reduce((a,l)=>a+l.m,0)}}
+const fmtMin=m=>{m=Math.max(1,Math.round(m/(m>20?5:1))*(m>20?5:1));return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?String(m%60).padStart(2,"0"):""}`};
+const stName=S=>`${esc(S.ro)} <span class="jpn">${esc(S.jp)}</span>`;
+function legsHtml(r){return r.legs.map(l=>{if(l.k=="walk")return`<li class="lg walk">${WALK_ICO}<span>Marcher ${fmtMin(l.min)}${l.to?` jusqu'à ${l.xfer?"":"la gare "}${stName(l.to)}`:" jusqu'à l'arrivée"}<small>${Math.round(l.m/10)*10} m</small></span></li>`;
+ const L=TR.lines[l.li];return`<li class="lg ride" style="--l:${esc(L.col)}"><i class="bar"></i><span><b class="ln">${esc(L.fr)}</b> <small class="op">${esc(L.opfr)} · <span class="jpn">${esc(L.jp)}</span></small>${stName(l.from)} → ${stName(l.to)}<small>${l.stops} arrêt${l.stops>1?"s":""} · ≈ ${fmtMin(l.min)}</small></span></li>`}).join("")}
+function routeSummary(r){const rides=r.legs.filter(l=>l.k=="ride");return rides.length?`${rides.length==1?"Direct":r.changes+" correspondance"+(r.changes>1?"s":"")} · ${Math.round(r.walk/100)/10} km à pied`:"À pied"}
+function itinGeo(r){return{type:"FeatureCollection",features:r?r.legs.map(l=>({type:"Feature",properties:{k:l.k,c:l.k=="ride"?TR.lines[l.li].col:"#ffffff"},geometry:{type:"LineString",coordinates:l.geo}})).concat(r.legs.filter(l=>l.k=="ride").flatMap(l=>[l.from,l.to]).map(S=>({type:"Feature",properties:{k:"st",n:S.ro},geometry:{type:"Point",coordinates:[S.x,S.y]}}))):[]}}
+function ensureItinLayers(){if(!mapReady||map.getSource("itin"))return;map.addSource("itin",{type:"geojson",data:itinGeo(null)});
+ map.addLayer({id:"itin-case",type:"line",source:"itin",filter:["==",["get","k"],"ride"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#000","line-opacity":.55,"line-width":["interpolate",["linear"],["zoom"],8,6,15,12]}},"pin-halo");
+ map.addLayer({id:"itin-ride",type:"line",source:"itin",filter:["==",["get","k"],"ride"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],8,3.5,15,7]}},"pin-halo");
+ map.addLayer({id:"itin-walk",type:"line",source:"itin",filter:["==",["get","k"],"walk"],layout:{"line-cap":"round"},paint:{"line-color":"#fff","line-width":3.5,"line-dasharray":[0,2]}},"pin-halo");
+ map.addLayer({id:"itin-st",type:"circle",source:"itin",filter:["==",["get","k"],"st"],paint:{"circle-radius":6,"circle-color":"#fff","circle-stroke-color":"#000","circle-stroke-width":2}},"pin-halo")}
+function drawItin(r,fit){if(!mapReady)return;ensureItinLayers();map.getSource("itin").setData(itinGeo(r));
+ if(r&&fit){const pts=r.legs.flatMap(l=>l.geo);map.fitBounds(boundsOf(pts),{padding:padding(),maxZoom:15.5,duration:1100})}}
+/* calque des lignes */
+let trLayer=false;
+async function showTransit(on){trLayer=on;$("broads").setAttribute("aria-pressed",on);if(!mapReady)return;
+ if(on&&!map.getSource("tr")){await loadTransit();
+  const f=TR.edges.map(e=>{const L=TR.lines[e.li];return{type:"Feature",properties:{c:L.col,s:L.ot==1?1:0,n:L.fr},geometry:{type:"LineString",coordinates:edgeGeo(e)}}});
+  const seen=new Set(),pts=[];for(const s of TR.st){if(seen.has(s.g))continue;seen.add(s.g);pts.push({type:"Feature",properties:{n:s.ro,big:TR.groups.get(s.g).length>2?1:0},geometry:{type:"Point",coordinates:[s.x,s.y]}})}
+  map.addSource("tr",{type:"geojson",data:{type:"FeatureCollection",features:f},tolerance:.3,attribution:"Réseau ferré : 国土数値情報（鉄道）国土交通省"});map.addSource("trs",{type:"geojson",data:{type:"FeatureCollection",features:pts}});
+  const before=map.getLayer("itin-case")?"itin-case":"pin-halo";
+  map.addLayer({id:"tr-case",type:"line",source:"tr",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#000","line-opacity":.45,"line-width":["interpolate",["linear"],["zoom"],6,1.6,12,4,16,9]}},before);
+  map.addLayer({id:"tr-line",type:"line",source:"tr",layout:{"line-join":"round","line-cap":"round","line-sort-key":["get","s"]},paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],6,["+",.6,["get","s"]],12,["+",2,["get","s"]],16,["+",5,["*",2,["get","s"]]]]}},before);
+  map.addLayer({id:"tr-st",type:"circle",source:"trs",minzoom:11,paint:{"circle-radius":["interpolate",["linear"],["zoom"],11,["+",2,["get","big"]],16,["+",5,["*",2,["get","big"]]]],"circle-color":"#fff","circle-stroke-color":"#1c1c1e","circle-stroke-width":1.5}},before);
+  map.addLayer({id:"tr-lab",type:"symbol",source:"trs",minzoom:12.5,layout:{"text-field":["get","n"],"text-font":["NotoSansMedium"],"text-size":["interpolate",["linear"],["zoom"],12.5,11,16,13],"text-offset":[0,1.1],"text-anchor":"top","text-optional":true,"symbol-sort-key":["-",0,["get","big"]]},paint:{"text-color":"#fff","text-halo-color":"rgba(0,0,0,.85)","text-halo-width":1.6}},before)}
+ for(const id of["tr-case","tr-line","tr-st","tr-lab"])if(map.getLayer(id))map.setLayoutProperty(id,"visibility",on?"visible":"none")}
+/* trajets entre les étapes d'une journée, dans la frise */
+async function fillLegs(){await loadTransit();for(const b of $("tl").querySelectorAll(".leg[data-a]")){const A=LIEUX.get(b.dataset.a),B=LIEUX.get(b.dataset.b);if(!A||!B)continue;
+ const r=planRoute([A.lon,A.lat],[B.lon,B.lat]);const ride=r.legs.find(l=>l.k=="ride");
+ b.innerHTML=`${ride?TRAIN_ICO:WALK_ICO}<span>≈ ${fmtMin(r.min)}</span>${ride?r.legs.filter(l=>l.k=="ride").map(l=>`<i class="lp" style="--l:${esc(TR.lines[l.li].col)}">${esc(TR.lines[l.li].fr.replace(/^Ligne /,""))}</i>`).join(""):"<small>à pied</small>"}`;b.hidden=false}}
+
+let itinFrom="prev";
+function prevPlace(l){const its=ITEMS.filter(it=>it.lieu);const k=its.findIndex(it=>it.lieu===l);for(let i=k-1;i>=0;i--)if(its[i].lieu!==l)return its[i].lieu;return null}
+async function openItin(l,from){const box=$("itin");if(!box)return;box.hidden=false;
+ const pv=from&&from.lon!=null?from:prevPlace(l);if(from&&from.lon!=null)itinFrom="place";
+ box.innerHTML=`<div class="seg" role="group" aria-label="Départ"><button data-f="prev" aria-pressed="${itinFrom!="me"}" ${pv?"":"disabled"}>Depuis ${pv?esc(pv.nom):"l'étape d'avant"}</button><button data-f="me" aria-pressed="${itinFrom=="me"}">Depuis ma position</button></div><div class="ires">Calcul du trajet…</div>`;
+ box.querySelector(".seg").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b||b.disabled)return;itinFrom=b.dataset.f;openItin(l,b.dataset.f=="prev"?pv:null)};
+ let A=null,label="";
+ if(itinFrom=="me"){try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:10000,maximumAge:60000}));A=[pos.coords.longitude,pos.coords.latitude];label="ta position"}
+  catch(e){box.querySelector(".ires").textContent="Position introuvable. Autorise la localisation pour cette app dans Réglages, puis réessaie.";return}}
+ else if(pv){A=[pv.lon,pv.lat];label=pv.nom}
+ if(!A){box.querySelector(".ires").textContent="Choisis un point de départ.";return}
+ await loadTransit();if(sel!==l)return;
+ const r=planRoute(A,[l.lon,l.lat]);itinOn=r;drawItin(r,true);
+ const far=mDist(A[0],A[1],l.lon,l.lat)>400000;
+ box.querySelector(".ires").innerHTML=far?"Trop loin pour un trajet en train calculé ici.":`<div class="isum"><b>≈ ${fmtMin(r.min)}</b><span>${routeSummary(r)}</span></div><ol class="legs">${legsHtml(r)}</ol>
+ <p class="inote">Durée estimée d'après le réseau ferré, sans les horaires. <a href="https://maps.apple.com/?saddr=${A[1]},${A[0]}&daddr=${l.lat},${l.lon}&dirflg=r" target="_blank" rel="noopener">Horaires exacts dans Plans</a></p>`}
 /* ================= carte ================= */
 const padding=()=>PHONE.matches?{top:($("sat")?.offsetHeight||0)+30,bottom:Math.min(innerHeight*.5,(sel&&!$("card").hidden?$("card").offsetHeight:sheetH())+20),left:24,right:66}:{top:60,bottom:60,left:420+(sel?380:0),right:80};
 function placesGeo(){return{type:"FeatureCollection",features:V.lieux.map((l,i)=>{l._fid=i;return{type:"Feature",id:i,properties:{id:l.id,n:l.nom,num:l.type=="aeroport"?"":String(l.num),c:stageColor(l.etape),air:l.type=="aeroport"?1:0,pick:(l.choix||stars.has(l.id))?1:0,vis:visibleLieu(l)?1:0},geometry:{type:"Point",coordinates:[l.lon,l.lat]}}})}}
@@ -383,10 +501,13 @@ const IDB=("indexedDB" in self)?new Promise(r=>{const q=indexedDB.open("carte-ja
 async function idbGet(k){const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction("t").objectStore("t").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function idbPut(k,v){const db=await IDB;if(!db)return;try{db.transaction("t","readwrite").objectStore("t").put(v,k)}catch(e){}}const LOWMEM=matchMedia("(max-width:900px),(pointer:coarse)").matches;const NET=new Map(),NET_MAX=600;let netBusy=0;const netQ=[];
 function netGet(kind,z,x,y,low){const k=kind+z+"/"+x+"/"+y;let p=NET.get(k);if(p){NET.delete(k);NET.set(k,p);return p}
- p=new Promise((res,rej)=>{const job=()=>{netBusy++;idbGet(k).then(c=>c||(kind=="aer"?AERP.getZxy(z,x,y).then(r=>{if(!r||!r.data)throw new Error("no tile");return r.data}):fetch(HI.dem.url(z,x,y)).then(r=>{if(!r.ok)throw new Error("no tile");return r.arrayBuffer()})).then(b=>{idbPut(k,b);return b})).then(res,rej).finally(()=>{netBusy--;pump()})};
+ p=new Promise((res,rej)=>{const job=()=>{netBusy++;idbGet(k).then(c=>c||(kind=="aer"?AERP.getZxy(z,x,y).then(r=>{if(!r||!r.data)throw new Error("no tile");return r.data}):kind=="mdem"?mtnPm(z,x,y).getZxy(z,x,y).then(r=>{if(!r||!r.data)throw new Error("no tile");return r.data}):fetch(HI.dem.url(z,x,y)).then(r=>{if(!r.ok)throw new Error("no tile");return r.arrayBuffer()})).then(b=>{idbPut(k,b);return b})).then(res,rej).finally(()=>{netBusy--;pump()})};
   if(low)netQ.push(job);else job()});
  NET.set(k,p);p.catch(()=>NET.delete(k));while(NET.size>NET_MAX)NET.delete(NET.keys().next().value);if(low)pump();return p}
-window._dbg=()=>({n:NET.size,busy:netBusy,q:netQ.length,stream:STREAM});function pump(){while(netBusy<6&&netQ.length)netQ.shift()()}
+/* relief du sol nu (Mapterhorn : MNT 1 m / 5 m du GSI pour le Japon, sans les bâtiments) */
+const MTN={};const mtnPm=(z,x,y)=>{const n=z<=12?"planet":`6-${x>>(z-6)}-${y>>(z-6)}`;return MTN[n]||(MTN[n]=new pmtiles.PMTiles(`https://download.mapterhorn.com/${n}.pmtiles`))};
+let MTN_OK=null;async function mtnOk(){if(MTN_OK===null)MTN_OK=await Promise.race([netGet("mdem",12,3637,1613).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),8000))]);return MTN_OK}
+window._tr={load:()=>loadTransit(),plan:(a,b)=>planRoute(a,b),line:i=>TR.lines[i].fr};window._dbg=()=>({n:NET.size,busy:netBusy,q:netQ.length,stream:STREAM});function pump(){while(netBusy<6&&netQ.length)netQ.shift()()}
 async function aerTile(p){const[z,x,y]=zxy(p.url);const b=await netGet("aer",z,x,y);return{data:await createImageBitmap(new Blob([b]))}}
 const lon2x=(l,n)=>Math.floor((l+180)/360*n),lat2y=(a,n)=>{const r=a*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(r))/Math.PI)/2*n)};
 function tilesAround(z,f,maxN){const b=map.getBounds(),n=2**z,c=map.getCenter();const w=b.getEast()-b.getWest(),h=b.getNorth()-b.getSouth();
@@ -399,7 +520,7 @@ function prefetch(){if(!map||!mapReady)return;netQ.length=0;const Z=map.getZoom(
  jobs.push(...tilesAround(zA,1,60));if(zA<17)jobs.push(...tilesAround(zA+1,.15,16));if(zA>3)jobs.push(...tilesAround(zA-1,2,30));
  for(const[z,x,y]of jobs){if(STREAM)netGet("aer",z,x,y,true).catch(()=>{});else if(z>=13&&hasTile(AER,z,x,y))getBlob(AER,`${z}/${x/AER.B|0}/${y/AER.B|0}`).catch(()=>{})}
  if(!STREAM){const zs=Math.max(5,Math.min(14,Math.round(Z)));for(const[z,x,y]of tilesAround(zs,1,40))if(hasTile(SAT,z,x,y))getBlob(SAT,`${z}/${x/SAT.B|0}/${y/SAT.B|0}`).catch(()=>{})}
- if(map.getTerrain()&&STREAM){const zd=Math.max(3,Math.min(12,Math.floor(Z)));for(const[z,x,y]of tilesAround(zd,1,30))netGet("dem",z,x,y,true).catch(()=>{})}}
+ if(map.getTerrain()&&STREAM){const md=demKind=="mdem",zd=md?Math.max(2,Math.min(15,Math.floor(Z)-1)):Math.max(3,Math.min(12,Math.floor(Z)));for(const[z,x,y]of tilesAround(zd,1,30))netGet(md?"mdem":"dem",z,x,y,true).catch(()=>{})}}
 /* --- vue détaillée (app de bureau) : photos aériennes du GSI japonais et relief fin, téléchargés à la demande et gardés en cache sur le disque --- */
 let DESK=null;
 const HI={gsi:{url:(z,x,y)=>`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`,ext:"jpg",type:"image/jpeg"},
@@ -419,10 +540,10 @@ async function hiFlush(){clearTimeout(hiT);hiT=0;const all=hiQ;hiQ=[];const batc
  await Promise.all(todo.map(async j=>{try{const b=await DESK.fs.readFile(j.path);if(b&&b.length)return j.res(b)}catch(e){}j.rej(new Error("no tile"))}))}
 async function gsiTile(p,ac){const[z,x,y]=zxy(p.url);const b=await hiGet("gsi",z,x,y,ac&&ac.signal);return{data:await createImageBitmap(new Blob([b],{type:"image/jpeg"}))}}
 let demCv=null;
-async function hdemTile(p,ac){const[z,x,y]=zxy(p.url);const b=p.url.startsWith("sdem")?await netGet("dem",z,x,y):await hiGet("dem",z,x,y,ac&&ac.signal);
- const bm=await createImageBitmap(new Blob([b],{type:"image/png"}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
- if(!demCv)demCv=new OffscreenCanvas(256,256).getContext("2d",{willReadFrequently:true});
- demCv.drawImage(bm,0,0);bm.close();const im=demCv.getImageData(0,0,256,256),d=im.data;
+async function hdemTile(p,ac){const[z,x,y]=zxy(p.url);const mt=p.url.startsWith("mdem");const b=mt?await netGet("mdem",z,x,y):p.url.startsWith("sdem")?await netGet("dem",z,x,y):await hiGet("dem",z,x,y,ac&&ac.signal);
+ const bm=await createImageBitmap(new Blob([b],{type:mt?"image/webp":"image/png"}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});const W=bm.width;
+ if(!demCv||demCv.canvas.width!==W)demCv=new OffscreenCanvas(W,W).getContext("2d",{willReadFrequently:true});
+ demCv.drawImage(bm,0,0);bm.close();const im=demCv.getImageData(0,0,W,W),d=im.data;
  for(let i=0;i<d.length;i+=4)if(d[i]<128){d[i]=128;d[i+1]=0;d[i+2]=0}
  demCv.putImageData(im,0,0);return{data:await createImageBitmap(demCv.canvas)}}
 /* --- données vectorielles chargées seulement si on les demande --- */
@@ -468,10 +589,10 @@ async function boot(){
  setIdx(SAT,idx);
  const fonts={};for(const k in fj)fonts[k]=b64(fj[k]);
  maplibregl.addProtocol("glyph",async p=>{const k=decodeURIComponent(p.url.slice(8));const f=k.split("/")[0].split(",")[0],r=k.split("/").pop().replace(".pbf","");const b=fonts[f+"/"+r]||fonts["NotoSansMedium/"+r];if(!b)return{data:new ArrayBuffer(0)};return{data:b.slice(0)}});
- maplibregl.addProtocol("sat",atlasProto(SAT));maplibregl.addProtocol("dema",atlasProto(DEMA));maplibregl.addProtocol("gsi",gsiTile);maplibregl.addProtocol("hdem",hdemTile);maplibregl.addProtocol("sdem",hdemTile);maplibregl.addProtocol("aer",atlasProto(AER));maplibregl.addProtocol("aers",aerTile);maplibregl.addProtocol("pmtiles",prot.tile);
+ maplibregl.addProtocol("sat",atlasProto(SAT));maplibregl.addProtocol("dema",atlasProto(DEMA));maplibregl.addProtocol("gsi",gsiTile);maplibregl.addProtocol("hdem",hdemTile);maplibregl.addProtocol("sdem",hdemTile);maplibregl.addProtocol("mdem",hdemTile);maplibregl.addProtocol("aer",atlasProto(AER));maplibregl.addProtocol("aers",aerTile);maplibregl.addProtocol("pmtiles",prot.tile);
  map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true},fadeDuration:150,maxTileCacheZoomLevels:6,maxTileCacheSize:600,cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
  window._map=map;map.on("error",e=>{const m=e&&e.error&&e.error.message||"";if(m!="no tile")console.error(e.error||e)});
- map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
+ map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();showTransit(true);map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
  let pfT=0;map.on("moveend",()=>{clearTimeout(pfT);pfT=setTimeout(prefetch,150)});
  map.on("click","pin",e=>{const f=e.features[0];if(f)selectLieu(f.properties.id,false)});
  map.on("mouseenter","pin",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","pin",()=>map.getCanvas().style.cursor="");
@@ -481,10 +602,10 @@ async function boot(){
 let demKind=null,exBucket=-1;
 /* relief : fort vu de loin, puis il s'efface quand on zoome sur une ville (sinon les photos se déforment) */
 const EX=1.5,exFor=()=>EX;
-async function ensureDem(){const kind=DESK?"hdem":STREAM?"sdem":"dema";if(demKind==kind)return;
+async function ensureDem(){const kind=DESK?"hdem":STREAM?(await mtnOk()?"mdem":"sdem"):"dema";if(demKind==kind)return;
  if(kind=="dema"&&!DEMA.idx)setIdx(DEMA,await getF("dem/index.json").then(r=>r.json()));
  if(map.getTerrain())map.setTerrain(null);for(const id of["hs"])if(map.getLayer(id))map.removeLayer(id);for(const id of["dem","demhs"])if(map.getSource(id))map.removeSource(id);
- const src={type:"raster-dem",tiles:[kind+"://{z}/{x}/{y}"],encoding:"terrarium",tileSize:256,minzoom:kind=="dema"?5:3,maxzoom:12,attribution:"Relief : Mapzen Terrain Tiles (AWS)"};
+ const src=kind=="mdem"?{type:"raster-dem",tiles:["mdem://{z}/{x}/{y}"],encoding:"terrarium",tileSize:512,minzoom:2,maxzoom:15,attribution:'Relief : <a href="https://mapterhorn.com/attribution">© Mapterhorn</a>, 国土地理院'}:{type:"raster-dem",tiles:[kind+"://{z}/{x}/{y}"],encoding:"terrarium",tileSize:256,minzoom:kind=="dema"?5:3,maxzoom:12,attribution:"Relief : Mapzen Terrain Tiles (AWS)"};
  map.addSource("dem",src);map.addSource("demhs",Object.assign({},src,{attribution:undefined}));
  map.addLayer({id:"hs",type:"hillshade",source:"demhs",layout:{visibility:"none"},paint:{"hillshade-exaggeration":.45,"hillshade-shadow-color":"rgba(0,0,0,.55)","hillshade-highlight-color":"rgba(255,255,255,.18)","hillshade-accent-color":"rgba(0,0,0,.25)"}},"mask");
  demKind=kind}
@@ -494,9 +615,7 @@ async function set3D(on){const bt=$("b3d");bt.setAttribute("aria-pressed",on);
   map.easeTo({pitch:62,bearing:map.getBearing()||-15,duration:1000})}
  else{map.setTerrain(null);if(map.getLayer("hs"))map.setLayoutProperty("hs","visibility","none");map.easeTo({pitch:0,bearing:0,duration:700})}}
 $("b3d").onclick=()=>{if(map)set3D($("b3d").getAttribute("aria-pressed")!="true")};
-$("broads").onclick=async()=>{if(!map)return;const on=$("broads").getAttribute("aria-pressed")!="true";$("broads").setAttribute("aria-pressed",on);
- if(on){$("broads").textContent="…";await addRoads();$("broads").textContent="Routes"}
- for(const id of["road-vr","rail-vr","road-vc","rail-vc"])if(map.getLayer(id))map.setLayoutProperty(id,"visibility",on?"visible":"none")};
+$("broads").onclick=()=>{if(map)showTransit(!trLayer)};
 $("bfit").onclick=()=>{if(!map)return;selectLieu(null);selDay=-1;markSel();if(mapReady)map.getSource("day").setData(dayGeo(-1));map.fitBounds(C.vue,{padding:padding(),duration:1200})};
 /* ================= vue détaillée dans l'app de bureau ================= */
 function hdSay(text,btn,fn,ok){const h=$("hd");h.hidden=!text;if(!text)return;h.className="hd"+(ok?" ok":"");h.innerHTML="";const t=document.createElement("span");t.textContent=text;h.append(t);
