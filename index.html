@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carte du voyage au Japon</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14181d">
@@ -118,22 +118,55 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .cd.trip{background:color-mix(in srgb,var(--c) 10%,transparent)}
 .cd.trip .n{color:var(--ink)}
 .ev{display:block;width:100%;text-align:left;font:500 12px/1.25 Inter,sans-serif;padding:3px 5px;border-radius:5px;border:0;border-left:3px solid var(--c,var(--mute));background:var(--soft);color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.grab{display:none}
 @media(max-width:900px){
- .app{grid-template-columns:minmax(0,1fr);grid-template-rows:62svh auto;height:auto}
- .mapbox{order:-1;min-height:380px}
- .side{border-right:0;overflow:visible}
- .tl{overflow:visible}
- .card{top:auto;bottom:12px;max-height:55%}
- .ctl{bottom:auto;top:12px}
+ /* téléphone (Safari, app sur l'écran d'accueil) : carte plein écran, frise dans un panneau qu'on tire vers le haut */
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ body{position:fixed;inset:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .app{display:block;height:100%}
+ .mapbox{position:fixed;inset:0}
+ .side{position:fixed;left:0;right:0;bottom:0;z-index:5;height:var(--sh,40vh);border:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.4);transition:height .3s cubic-bezier(.2,.8,.2,1);will-change:height}
+ .side.drag{transition:none}
+ .card-on .side{transform:translateY(105%)}
+ .side{transition:height .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1)}
+ .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .card .ch{touch-action:none;padding-top:22px;position:relative}
+ .card .ch::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.3)}
+ .card.drag{animation:none;transition:none}
+ .grab{display:block;flex:none;height:26px;touch-action:none;cursor:grab;position:relative}
+ .grab::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+ .top{padding:0 14px 8px;border-bottom:1px solid var(--line)}
+ .top h1{font-size:21px;touch-action:none}
+ .sub{font-size:13px;margin-top:2px;touch-action:none}
+ .stats{display:none}
+ .bar{margin-top:8px}
+ .chip{height:36px}
+ .search{height:40px;margin-top:8px}
+ .tl{padding-bottom:calc(30px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+ .stage{padding:14px 14px 4px}.sintro{padding:0 14px 4px}
+ .day{padding:6px 14px 6px 54px}.dh{margin:0 -14px 4px -54px;padding:8px 14px 8px 12px}
+ .it{min-height:44px}
+ .cal{padding:22px 12px calc(30px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+ .calhead h2{font-size:22px}
+ .months .cd{min-height:58px;padding:2px}.ev{font-size:10.5px;padding:2px 3px}
+ .ctl{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);bottom:auto;gap:6px}
+ .ctl button{min-width:46px;height:46px}
+ .card{position:fixed;left:0;right:0;bottom:0;top:auto;transition:transform .2s;width:auto;max-height:72%;border-radius:20px 20px 0 0;z-index:7;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 28px rgba(0,0,0,.5);animation:up .25s ease-out}
+ .ch{border-radius:20px 20px 0 0}
+ .x{width:40px;height:40px}
+ .hd{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);bottom:auto;max-width:calc(100% - 90px)}
+ .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--sh,40vh);transition:bottom .3s}
 }
+@keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(max-width:600px){.months .cd{min-height:64px}.ev{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="side">
-<div class="top">
+<aside class="side" id="side">
+<div class="grab" id="grab" role="button" tabindex="0" aria-label="Agrandir ou réduire la frise"></div>
+<div class="top" id="stop">
 <h1 id="title">Japon</h1>
 <div class="sub" id="subtitle"></div>
 <div class="stats" id="stats"></div>
@@ -148,6 +181,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div class="card" id="card" hidden></div>
 <div class="ctl"><button id="b3d" aria-pressed="false" title="Relief en 3D">3D</button><button id="broads" aria-pressed="false" title="Afficher routes et trains">Routes</button><button id="bfit" title="Voir tout le voyage" aria-label="Voir tout le voyage"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div class="hd" id="hd" hidden role="status"></div>
+<div id="sat" style="position:fixed;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden"></div>
 <div class="load" id="load">Chargement…</div>
 </div>
 </div>
@@ -240,6 +274,7 @@ function markSel(){
  if(selDay>=0){const s=$("day-"+selDay);if(s)s.classList.add("on")}
 }
 $("tl").addEventListener("click",e=>{
+ if(PHONE.matches&&e.target.closest(".it,.dh,.ideas button")&&snapI>0)snapTo(0);
  const it=e.target.closest(".it[data-i]");if(it){const o=ITEMS[+it.dataset.i];selDay=o.day;if(o.lieu)selectLieu(o.lieu.id,true);else{showDay(o.day)}return}
  const ce=e.target.closest(".it[data-cal]");if(ce){const ev=calEvents[+ce.dataset.cal];if(ev.place)selectLieu(ev.place,true);return}
  const dh=e.target.closest(".dh");if(dh){if(sel)selectLieu(null);showDay(+dh.dataset.d);return}
@@ -251,7 +286,7 @@ $("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.da
 let qt=0;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{q=norm(e.target.value.trim());applyFilterClasses()},120)});
 /* ================= fiche lieu ================= */
 function renderCard(){
- const c=$("card");if(!sel){c.hidden=true;return}
+ const c=$("card");document.body.classList.toggle("card-on",!!sel);if(!sel){c.hidden=true;return}
  const l=sel,e=ETAPES.get(l.etape)||{};
  const days=l.days.map(i=>`J${i+1} (${fmtDay(DAYS[i].date)})`).join(", ");
  c.style.setProperty("--c",e.couleur||"#888");
@@ -261,7 +296,10 @@ function renderCard(){
  <p>${esc(l.description)}</p>${l.conseil?`<div class="tip"><strong>Bon à savoir</strong>${esc(l.conseil)}</div>`:""}
  ${l.type!="aeroport"?`<p style="color:#aab4be">Pour : ${esc(V.voyageurs.filter(w=>l.envies.some(x=>w.envies.includes(x))).map(w=>w.nom).join(", "))}</p>`:""}
  <div class="acts">${l.type!="aeroport"?`<button id="cstar" class="${stars.has(l.id)?"on":""}" aria-pressed="${stars.has(l.id)}">${stars.has(l.id)?"★ On garde":"☆ On garde"}</button>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}" target="_blank" rel="noopener">Google Maps ↗</a></div></div>`;
- c.hidden=false;$("cx").onclick=()=>selectLieu(null);
+ c.hidden=false;$("cx").onclick=()=>selectLieu(null);c.style.transform="";
+ {const h=c.querySelector(".ch");let y0=0,id=null;h.onpointerdown=e=>{if(!PHONE.matches||e.target.closest("button"))return;id=e.pointerId;y0=e.clientY;c.classList.add("drag");h.setPointerCapture(id)};
+  h.onpointermove=e=>{if(e.pointerId===id)c.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
+  h.onpointerup=h.onpointercancel=e=>{if(e.pointerId!==id)return;id=null;c.classList.remove("drag");if(e.clientY-y0>70)selectLieu(null);else c.style.transform=""}}
  const s=$("cstar");if(s)s.onclick=()=>{stars.has(l.id)?stars.delete(l.id):stars.add(l.id);saveStars();renderCard();renderTimeline()};
 }
 function selectLieu(id,fly){
@@ -271,8 +309,25 @@ function selectLieu(id,fly){
  if(sel&&fly&&map)map.flyTo({center:[sel.lon,sel.lat],zoom:Math.max(map.getZoom(),sel.etape=="tokyo"?13:12),padding:padding(),duration:1300,essential:true});
  if(sel){const b=$("tl").querySelector(".it.on");if(b&&!fly)b.scrollIntoView({block:"nearest",behavior:"smooth"})}
 }
+/* ================= téléphone : panneau à tirer (3 crans) ================= */
+const PHONE=matchMedia("(max-width:900px)");let snapI=1,curH=0;
+function snaps(){const H=innerHeight,side=$("side"),st=$("stages"),peek=Math.round(st.getBoundingClientRect().bottom-side.getBoundingClientRect().top+10);return[Math.min(peek,H*.32),Math.round(H*.48),H-($("sat").offsetHeight||0)-56]}
+function sheetH(){return PHONE.matches?curH:0}
+function setSheet(h,anim){curH=Math.round(h);const side=$("side");side.classList.toggle("drag",!anim);document.documentElement.style.setProperty("--sh",curH+"px")}
+function snapTo(i){if(!PHONE.matches)return;snapI=Math.max(0,Math.min(2,i));setSheet(snaps()[snapI],true)}
+function layoutPhone(){const cal=$("cal"),tl=$("tl"),app=document.querySelector(".app");
+ if(PHONE.matches){if(cal.parentNode!==tl)tl.appendChild(cal);snapTo(snapI)}else{if(cal.parentNode===tl)app.after(cal);document.documentElement.style.removeProperty("--sh")}}
+{let y0=0,h0=0,t0=0,moved=false,id=null;const down=e=>{if(!PHONE.matches)return;if(e.target.closest(".bar,.search,button,input"))return;id=e.pointerId;y0=e.clientY;h0=curH;t0=performance.now();moved=false;e.currentTarget.setPointerCapture(id)};
+ const move=e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(Math.abs(dy)>4)moved=true;const s=snaps();setSheet(Math.max(s[0]-30,Math.min(s[2],h0-dy)),false)};
+ const up=e=>{if(e.pointerId!==id)return;id=null;const s=snaps();if(!moved){snapTo(snapI==0?1:snapI==1?2:0);return}
+  const v=(e.clientY-y0)/Math.max(1,performance.now()-t0);let best=0;s.forEach((h,i)=>{if(Math.abs(h-curH)<Math.abs(s[best]-curH))best=i});
+  if(v>.5)best=Math.max(0,s.findLastIndex(h=>h<curH));else if(v<-.5)best=Math.min(2,Math.max(0,s.findIndex(h=>h>curH)));if(best<0)best=0;snapTo(best)};
+ for(const el of[$("grab"),$("stop")]){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)}
+ $("grab").addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();snapTo(snapI==2?0:snapI+1)}});
+ $("q").addEventListener("focus",()=>snapTo(2));
+ PHONE.addEventListener("change",layoutPhone);addEventListener("resize",raf(()=>{if(PHONE.matches)snapTo(snapI)}));}
 /* ================= carte ================= */
-const padding=()=>matchMedia("(max-width:900px)").matches?{top:60,bottom:40,left:30,right:30}:{top:60,bottom:60,left:Math.min(400,innerWidth*.25),right:80};
+const padding=()=>PHONE.matches?{top:($("sat")?.offsetHeight||0)+30,bottom:Math.min(innerHeight*.5,(sel&&!$("card").hidden?$("card").offsetHeight:sheetH())+20),left:24,right:66}:{top:60,bottom:60,left:Math.min(400,innerWidth*.25),right:80};
 function placesGeo(){return{type:"FeatureCollection",features:V.lieux.map((l,i)=>{l._fid=i;return{type:"Feature",id:i,properties:{id:l.id,n:l.nom,num:l.type=="aeroport"?"":String(l.num),c:stageColor(l.etape),air:l.type=="aeroport"?1:0,pick:(l.choix||stars.has(l.id))?1:0,vis:visibleLieu(l)?1:0},geometry:{type:"Point",coordinates:[l.lon,l.lat]}}})}}
 function routeGeo(){const f=[];let prev=null;for(const d of DAYS){const e=ETAPES.get(d.etape);if(!e||!e.base)continue;if(prev&&prev.id!==e.id)f.push({type:"Feature",properties:{c:e.couleur},geometry:{type:"LineString",coordinates:[prev.base,e.base]}});prev=e}
  const first=DAYS[0]?.items.find(it=>it.lieu)?.lieu,lastL=[...(DAYS[DAYS.length-1]?.items||[])].reverse().find(it=>it.lieu)?.lieu;
@@ -314,7 +369,7 @@ let AERP=null,MASK=null;
 /* tuiles déjà vues gardées sur le téléphone (IndexedDB) : la carte marche ensuite sans réseau */
 const IDB=("indexedDB" in self)?new Promise(r=>{const q=indexedDB.open("carte-japon",1);q.onupgradeneeded=()=>q.result.createObjectStore("t");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):Promise.resolve(null);
 async function idbGet(k){const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction("t").objectStore("t").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
-async function idbPut(k,v){const db=await IDB;if(!db)return;try{db.transaction("t","readwrite").objectStore("t").put(v,k)}catch(e){}}const NET=new Map(),NET_MAX=600;let netBusy=0;const netQ=[];
+async function idbPut(k,v){const db=await IDB;if(!db)return;try{db.transaction("t","readwrite").objectStore("t").put(v,k)}catch(e){}}const LOWMEM=matchMedia("(max-width:900px),(pointer:coarse)").matches;const NET=new Map(),NET_MAX=LOWMEM?300:600;let netBusy=0;const netQ=[];
 function netGet(kind,z,x,y,low){const k=kind+z+"/"+x+"/"+y;let p=NET.get(k);if(p){NET.delete(k);NET.set(k,p);return p}
  p=new Promise((res,rej)=>{const job=()=>{netBusy++;idbGet(k).then(c=>c||(kind=="aer"?AERP.getZxy(z,x,y).then(r=>{if(!r||!r.data)throw new Error("no tile");return r.data}):fetch(HI.dem.url(z,x,y)).then(r=>{if(!r.ok)throw new Error("no tile");return r.arrayBuffer()})).then(b=>{idbPut(k,b);return b})).then(res,rej).finally(()=>{netBusy--;pump()})};
   if(low)netQ.push(job);else job()});
@@ -397,12 +452,12 @@ async function addRoads(){await Promise.all([loadPm("reg"),loadPm("city")]);if(m
 }
 async function boot(){
  const [v,c,idx,fj,st,mk]=await Promise.all([getF("data/voyage.json").then(r=>r.json()),getF("data/carte.json").then(r=>r.json()),getF("sat/index.json").then(r=>r.json()),getF("data/fonts.json").then(r=>r.json()),WEB?true:canStream(),getF("data/masque.json").then(r=>r.json()).catch(()=>null)]);STREAM=st;MASK=mk;if(STREAM)AERP=new pmtiles.PMTiles(AER_URL);else{try{setIdx(AER,await getF("aer/index.json").then(r=>r.json()))}catch(e){}}
- buildModel(v);C=c;renderHeader();renderTimeline();
+ buildModel(v);C=c;renderHeader();renderTimeline();layoutPhone();
  setIdx(SAT,idx);
  const fonts={};for(const k in fj)fonts[k]=b64(fj[k]);
  maplibregl.addProtocol("glyph",async p=>{const k=decodeURIComponent(p.url.slice(8));const f=k.split("/")[0].split(",")[0],r=k.split("/").pop().replace(".pbf","");const b=fonts[f+"/"+r]||fonts["NotoSansMedium/"+r];if(!b)return{data:new ArrayBuffer(0)};return{data:b.slice(0)}});
  maplibregl.addProtocol("sat",atlasProto(SAT));maplibregl.addProtocol("dema",atlasProto(DEMA));maplibregl.addProtocol("gsi",gsiTile);maplibregl.addProtocol("hdem",hdemTile);maplibregl.addProtocol("sdem",hdemTile);maplibregl.addProtocol("aer",atlasProto(AER));maplibregl.addProtocol("aers",aerTile);maplibregl.addProtocol("pmtiles",prot.tile);
- map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true},fadeDuration:150,maxTileCacheZoomLevels:6,maxTileCacheSize:600,cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
+ map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true},fadeDuration:150,maxTileCacheZoomLevels:LOWMEM?4:6,maxTileCacheSize:LOWMEM?220:600,pixelRatio:Math.min(devicePixelRatio||1,LOWMEM?2:3),cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
  window._map=map;map.on("error",e=>{const m=e&&e.error&&e.error.message||"";if(m!="no tile")console.error(e.error||e)});
  map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
  let pfT=0;map.on("moveend",()=>{clearTimeout(pfT);pfT=setTimeout(prefetch,150)});
@@ -500,7 +555,7 @@ function renderCal(){if(!DAYS.length)return;
    cells.push(`<div class="cd${td?" trip":""}" ${c?`style="--c:${esc(c)}"`:""}><span class="n">${d}${td?` · J${td.i+1}`:""}</span>${chips.join("")}</div>`)}
   while(cells.length%7)cells.push('<div class="cd out"></div>');
   return`<div class="month"><h3>${MOIS[m][0].toUpperCase()+MOIS[m].slice(1)} ${y}</h3><div class="grid">${["lun","mar","mer","jeu","ven","sam","dim"].map(j=>`<div class="dow">${j}</div>`).join("")}${cells.join("")}</div></div>`}).join("")}
-$("months").onclick=e=>{const b=e.target.closest("button.ev");if(b&&b.dataset.l){selectLieu(b.dataset.l,true);$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"})}};
+$("months").onclick=e=>{const b=e.target.closest("button.ev");if(b&&b.dataset.l){if(PHONE.matches)snapTo(0);selectLieu(b.dataset.l,true);if(!PHONE.matches)$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"})}};
 boot().catch(e=>{const l=$("load");if(l)l.textContent="La carte n'a pas pu se charger ("+e.message+")."});
 }
 </script>
