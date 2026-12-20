@@ -1,0 +1,872 @@
+{
+ "titre": "Japon 2027",
+ "sousTitre": "Voyage en famille · brouillon de programme",
+ "debut": "2027-06-26",
+ "note": "Programme indicatif, à modifier librement : les dates, l'ordre des jours et les lieux viennent tous de ce fichier.",
+ "voyageurs": [
+  {
+   "id": "maman",
+   "nom": "Maman",
+   "envies": [
+    "nature"
+   ]
+  },
+  {
+   "id": "papa",
+   "nom": "Papa",
+   "envies": [
+    "jeux",
+    "nature",
+    "ville"
+   ]
+  },
+  {
+   "id": "frere",
+   "nom": "Mon frère",
+   "envies": [
+    "ville",
+    "jeux"
+   ]
+  },
+  {
+   "id": "moi",
+   "nom": "Moi",
+   "envies": [
+    "nature",
+    "ville"
+   ]
+  }
+ ],
+ "envies": {
+  "nature": {
+   "nom": "Nature",
+   "couleur": "#3ccf6e"
+  },
+  "ville": {
+   "nom": "Ville",
+   "couleur": "#4aa3ff"
+  },
+  "jeux": {
+   "nom": "Jeux vidéo",
+   "couleur": "#ff5fa2"
+  },
+  "culture": {
+   "nom": "Culture",
+   "couleur": "#ffa64d"
+  },
+  "cuisine": {
+   "nom": "Cuisine",
+   "couleur": "#ffd23f"
+  }
+ },
+ "etapes": [
+  {
+   "id": "tokyo",
+   "nom": "Tokyo",
+   "couleur": "#ff5a5f",
+   "base": [
+    139.7,
+    35.69
+   ],
+   "intro": "Arrivée à Haneda. Vos trois envies, plus des sorties à la journée."
+  },
+  {
+   "id": "alpes",
+   "nom": "Alpes japonaises",
+   "couleur": "#2fd18c",
+   "base": [
+    137.97,
+    36.235
+   ],
+   "intro": "Montagnes, villages et onsen, de Matsumoto à Kanazawa."
+  },
+  {
+   "id": "kyoto",
+   "nom": "Kyoto & Kansai",
+   "couleur": "#7d8bff",
+   "base": [
+    135.76,
+    35.01
+   ],
+   "intro": "Temples, Nara, Osaka et le monde de Nintendo. Départ du Kansai."
+  }
+ ],
+ "lieux": [
+  {
+   "id": "ghibli",
+   "nom": "Musée Ghibli",
+   "jp": "三鷹の森ジブリ美術館",
+   "etape": "tokyo",
+   "lon": 139.5704,
+   "lat": 35.6962,
+   "envies": [
+    "culture",
+    "jeux"
+   ],
+   "type": "visite",
+   "choix": true,
+   "description": "Le musée imaginé par Miyazaki à Mitaka : salles d'animation, court métrage exclusif, Robot géant sur le toit. À combiner avec le parc d'Inokashira juste à côté, son étang et ses barques.",
+   "conseil": "Billets uniquement à l'avance sur Lawson Ticket, mis en vente le 10 de chaque mois à 10 h (heure du Japon) pour le mois suivant : le 10 juin 2027 pour une visite en juillet. 1 000 ¥ adulte, 700 ¥ pour 13–18 ans.",
+   "duree": "2 à 3 h"
+  },
+  {
+   "id": "shibuya",
+   "nom": "Shibuya",
+   "jp": "渋谷",
+   "etape": "tokyo",
+   "lon": 139.7005,
+   "lat": 35.6595,
+   "envies": [
+    "ville",
+    "jeux"
+   ],
+   "type": "visite",
+   "choix": true,
+   "description": "Le carrefour le plus célèbre du monde, la vue de Shibuya Sky, et au 6e étage du Parco : Nintendo Tokyo, le Pokémon Center et le Capcom Store.",
+   "conseil": "Shibuya Sky se réserve en ligne ; le créneau du coucher de soleil part vite. Nintendo Tokyo est bondé le week-end, viser un matin en semaine.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "kappabashi",
+   "nom": "Kappabashi, la rue de la cuisine",
+   "jp": "かっぱ橋道具街",
+   "etape": "tokyo",
+   "lon": 139.788,
+   "lat": 35.7136,
+   "envies": [
+    "cuisine",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": true,
+   "description": "Près de 800 m de boutiques pour les pros de la restauration : couteaux japonais, céramiques, et les fameux faux plats en plastique (on peut en fabriquer soi-même en atelier).",
+   "conseil": "Beaucoup de boutiques ferment le dimanche. À 10 min à pied du temple Sensō-ji, à faire le même jour.",
+   "duree": "2 à 3 h"
+  },
+  {
+   "id": "tsukiji",
+   "nom": "Marché extérieur de Tsukiji",
+   "jp": "築地場外市場",
+   "etape": "tokyo",
+   "lon": 139.7707,
+   "lat": 35.6655,
+   "envies": [
+    "cuisine"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Si « le quartier de la cuisine » voulait dire manger : des dizaines d'échoppes de sushis, omelette tamagoyaki et fruits de mer grillés.",
+   "conseil": "Venir le matin (beaucoup d'étals ferment vers 14 h), souvent fermé le mercredi et le dimanche.",
+   "duree": "2 h"
+  },
+  {
+   "id": "asakusa",
+   "nom": "Asakusa et Sensō-ji",
+   "jp": "浅草寺",
+   "etape": "tokyo",
+   "lon": 139.7967,
+   "lat": 35.7148,
+   "envies": [
+    "culture",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le plus vieux temple de Tokyo, la porte Kaminarimon et la rue marchande Nakamise.",
+   "conseil": "Tôt le matin ou le soir quand il est illuminé, pour éviter la foule.",
+   "duree": "2 h"
+  },
+  {
+   "id": "akiba",
+   "nom": "Akihabara",
+   "jp": "秋葉原",
+   "etape": "tokyo",
+   "lon": 139.7731,
+   "lat": 35.6984,
+   "envies": [
+    "jeux",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le quartier de l'électronique et du jeu vidéo : boutiques rétro (consoles et cartouches d'occasion), salles d'arcade sur plusieurs étages, mangas.",
+   "conseil": "Le dimanche après-midi, l'avenue principale est souvent piétonne.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "teamlab",
+   "nom": "teamLab Planets",
+   "jp": "チームラボプラネッツ",
+   "etape": "tokyo",
+   "lon": 139.7898,
+   "lat": 35.6491,
+   "envies": [
+    "ville",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Musée d'art numérique où l'on marche pieds nus dans l'eau au milieu de projections. Effet garanti pour tout le monde.",
+   "conseil": "Réservation en ligne obligatoire, créneaux horaires.",
+   "duree": "2 h"
+  },
+  {
+   "id": "gyoen",
+   "nom": "Shinjuku Gyoen",
+   "jp": "新宿御苑",
+   "etape": "tokyo",
+   "lon": 139.7101,
+   "lat": 35.6852,
+   "envies": [
+    "nature"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Grand jardin en plein Shinjuku, avec parties japonaise, anglaise et française. Une pause verte entre deux quartiers animés.",
+   "conseil": "Entrée payante, fermé le lundi en général. Pas d'alcool ni de jeux de ballon.",
+   "duree": "1 à 2 h"
+  },
+  {
+   "id": "takao",
+   "nom": "Mont Takao",
+   "jp": "高尾山",
+   "etape": "tokyo",
+   "lon": 139.2436,
+   "lat": 35.6251,
+   "envies": [
+    "nature"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Une rando d'une heure et demie (ou téléphérique) à 1 h de Shinjuku : forêt, temple, vue sur Tokyo et parfois le Fuji.",
+   "conseil": "Partir tôt : en juillet il fait chaud et humide. Ligne Keio depuis Shinjuku.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "hakone",
+   "nom": "Hakone",
+   "jp": "箱根",
+   "etape": "tokyo",
+   "lon": 139.1069,
+   "lat": 35.2324,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Excursion classique : volcan fumant d'Ōwakudani, bateau sur le lac Ashi, onsen. Le Fuji se cache souvent en été.",
+   "conseil": "Le Hakone Free Pass couvre trains, bus, téléphérique et bateau. Possible en une journée, mieux avec une nuit en ryokan.",
+   "duree": "1 à 2 jours"
+  },
+  {
+   "id": "nikko",
+   "nom": "Nikkō",
+   "jp": "日光",
+   "etape": "tokyo",
+   "lon": 139.5988,
+   "lat": 36.758,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Sanctuaire Tōshō-gū richement décoré dans une forêt de cèdres, cascades et lac Chūzenji.",
+   "conseil": "À environ 2 h de Tokyo (ligne Tōbu depuis Asakusa).",
+   "duree": "1 journée"
+  },
+  {
+   "id": "matsumoto",
+   "nom": "Château de Matsumoto",
+   "jp": "松本城",
+   "etape": "alpes",
+   "lon": 137.969,
+   "lat": 36.238,
+   "envies": [
+    "culture",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Un des rares châteaux d'origine, tout noir, surnommé le « château du corbeau ». Matsumoto est une bonne base pour les Alpes.",
+   "conseil": "Depuis Shinjuku, train express Azusa en environ 2 h 40.",
+   "duree": "2 h"
+  },
+  {
+   "id": "kamikochi",
+   "nom": "Kamikōchi",
+   "jp": "上高地",
+   "etape": "alpes",
+   "lon": 137.638,
+   "lat": 36.249,
+   "envies": [
+    "nature"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Vallée de haute montagne : rivière turquoise, pont Kappa-bashi (même nom que la rue de la cuisine !), balades plates vers l'étang Myōjin. Le coup de cœur nature probable.",
+   "conseil": "Voitures privées interdites : bus depuis Matsumoto ou Hirayu Onsen. Partir tôt, les bus se remplissent vite en été.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "alpine",
+   "nom": "Route alpine Tateyama Kurobe",
+   "jp": "立山黒部アルペンルート",
+   "etape": "alpes",
+   "lon": 137.5961,
+   "lat": 36.5776,
+   "envies": [
+    "nature"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "La traversée des Alpes en bus, téléphérique et funiculaire jusqu'à 2 450 m, avec le barrage de Kurobe qui lâche ses eaux de fin juin à octobre.",
+   "conseil": "Saison 2027 prévue du 15 avril au 30 novembre. Réservations en ligne vers début mars 2027. Relie Shinano-Ōmachi (côté Matsumoto) à Toyama (côté Kanazawa) en une journée.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "kiso",
+   "nom": "Sentier Magome–Tsumago",
+   "jp": "中山道 妻籠・馬籠",
+   "etape": "alpes",
+   "lon": 137.58,
+   "lat": 35.55,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "8 km sur l'ancienne route Nakasendō entre deux villages de relais en bois, au milieu des forêts et cascades.",
+   "conseil": "Environ 3 h de marche. Service de transfert de bagages entre les deux villages en saison.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "takayama",
+   "nom": "Takayama, vieille ville",
+   "jp": "高山 古い町並",
+   "etape": "alpes",
+   "lon": 137.2593,
+   "lat": 36.1408,
+   "envies": [
+    "culture",
+    "cuisine"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Ruelles de maisons marchandes, brasseries de saké, marchés du matin au bord de la rivière et bœuf de Hida en brochettes.",
+   "conseil": "Les marchés se tiennent tôt (environ 7 h à midi).",
+   "duree": "1 journée"
+  },
+  {
+   "id": "shirakawa",
+   "nom": "Shirakawa-gō",
+   "jp": "白川郷",
+   "etape": "alpes",
+   "lon": 136.9061,
+   "lat": 36.2578,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Village classé à l'Unesco aux grandes maisons à toit de chaume (gasshō), dans une vallée verte.",
+   "conseil": "Bus : environ 50 min depuis Takayama, 1 h 15 jusqu'à Kanazawa. Réserver les bus à l'avance l'été.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "kanazawa",
+   "nom": "Kanazawa",
+   "jp": "金沢",
+   "etape": "alpes",
+   "lon": 136.6626,
+   "lat": 36.5625,
+   "envies": [
+    "culture",
+    "cuisine",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le jardin Kenroku-en, l'un des trois plus beaux du Japon, le quartier des maisons de thé et le marché Ōmichō pour les fruits de mer.",
+   "conseil": "Puis Kyoto en environ 2 h 10 (Shinkansen jusqu'à Tsuruga, puis train Thunderbird).",
+   "duree": "1 journée"
+  },
+  {
+   "id": "inari",
+   "nom": "Fushimi Inari",
+   "jp": "伏見稲荷大社",
+   "etape": "kyoto",
+   "lon": 135.7727,
+   "lat": 34.9671,
+   "envies": [
+    "culture",
+    "nature"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Des milliers de portiques torii rouges qui montent dans la forêt. La boucle complète prend 2 à 3 h.",
+   "conseil": "Arriver avant 8 h, sinon foule. Ouvert jour et nuit.",
+   "duree": "2 à 3 h"
+  },
+  {
+   "id": "arashiyama",
+   "nom": "Arashiyama",
+   "jp": "嵐山",
+   "etape": "kyoto",
+   "lon": 135.6713,
+   "lat": 35.017,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "La bambouseraie, le pont Togetsukyō et le parc aux singes d'Iwatayama avec vue sur toute la ville.",
+   "conseil": "La bambouseraie tôt le matin ; la montée aux singes prend 20 min.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "kiyomizu",
+   "nom": "Kiyomizu-dera et Gion",
+   "jp": "清水寺・祇園",
+   "etape": "kyoto",
+   "lon": 135.785,
+   "lat": 34.9949,
+   "envies": [
+    "culture",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le temple sur pilotis, puis les ruelles pavées de Sannenzaka jusqu'au quartier de Gion.",
+   "conseil": "Mi-juillet, c'est le Gion Matsuri : grandes soirées les 14–16 juillet et défilé des chars le 17.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "kinkaku",
+   "nom": "Kinkaku-ji",
+   "jp": "金閣寺",
+   "etape": "kyoto",
+   "lon": 135.7292,
+   "lat": 35.0394,
+   "envies": [
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le Pavillon d'or qui se reflète dans son étang.",
+   "conseil": "1 h suffit. À l'ouverture pour les photos.",
+   "duree": "1 h"
+  },
+  {
+   "id": "nishiki",
+   "nom": "Marché Nishiki",
+   "jp": "錦市場",
+   "etape": "kyoto",
+   "lon": 135.7649,
+   "lat": 35.005,
+   "envies": [
+    "cuisine"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "« La cuisine de Kyoto » : 400 m de stands de pickles, brochettes, tamagoyaki et douceurs au matcha.",
+   "conseil": "Fin de matinée. Beaucoup de stands ferment vers 17 h.",
+   "duree": "1 à 2 h"
+  },
+  {
+   "id": "nintendo",
+   "nom": "Nintendo Museum",
+   "jp": "ニンテンドーミュージアム",
+   "etape": "kyoto",
+   "lon": 135.7834,
+   "lat": 34.9067,
+   "envies": [
+    "jeux"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Le musée officiel de Nintendo à Uji, dans l'ancienne usine de cartes : un siècle de jeux et des expériences interactives géantes. À coupler avec le temple Byōdō-in et le matcha d'Uji.",
+   "conseil": "Billets surtout par tirage au sort, inscriptions environ 3 mois avant la visite avec un compte Nintendo (donc vers avril 2027 pour juillet). Résultats le 1er du mois suivant.",
+   "duree": "½ journée"
+  },
+  {
+   "id": "nara",
+   "nom": "Nara",
+   "jp": "奈良",
+   "etape": "kyoto",
+   "lon": 135.843,
+   "lat": 34.6851,
+   "envies": [
+    "nature",
+    "culture"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Les daims en liberté du parc et le Grand Bouddha du Tōdai-ji.",
+   "conseil": "À 45 min de Kyoto. Les biscuits pour daims s'achètent sur place.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "dotonbori",
+   "nom": "Osaka, Dōtonbori",
+   "jp": "道頓堀",
+   "etape": "kyoto",
+   "lon": 135.5013,
+   "lat": 34.6687,
+   "envies": [
+    "cuisine",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Néons, enseignes géantes et street food : takoyaki, okonomiyaki, kushikatsu. La ville où l'on mange.",
+   "conseil": "Le soir, quand tout est allumé.",
+   "duree": "Soirée"
+  },
+  {
+   "id": "usj",
+   "nom": "Super Nintendo World",
+   "jp": "スーパー・ニンテンドー・ワールド",
+   "etape": "kyoto",
+   "lon": 135.4323,
+   "lat": 34.6654,
+   "envies": [
+    "jeux",
+    "ville"
+   ],
+   "type": "visite",
+   "choix": false,
+   "description": "Dans Universal Studios Japan : le royaume de Mario grandeur nature, avec le kart Mario Kart et la zone Donkey Kong.",
+   "conseil": "L'accès à la zone demande un billet horaire ou un Express Pass : à acheter avant, surtout en juillet.",
+   "duree": "1 journée"
+  },
+  {
+   "id": "haneda",
+   "nom": "Aéroport de Haneda",
+   "jp": "羽田空港",
+   "etape": "tokyo",
+   "lon": 139.7798,
+   "lat": 35.5494,
+   "envies": [],
+   "type": "aeroport",
+   "choix": false,
+   "description": "Arrivée probable : à 30 min du centre de Tokyo. Narita est plus loin (environ 1 h).",
+   "conseil": "",
+   "duree": ""
+  },
+  {
+   "id": "kix",
+   "nom": "Aéroport du Kansai",
+   "jp": "関西国際空港",
+   "etape": "kyoto",
+   "lon": 135.2304,
+   "lat": 34.432,
+   "envies": [],
+   "type": "aeroport",
+   "choix": false,
+   "description": "Départ probable, à environ 1 h 15 de Kyoto en train Haruka.",
+   "conseil": "",
+   "duree": ""
+  }
+ ],
+ "jours": [
+  {
+   "etape": "tokyo",
+   "titre": "Arrivée",
+   "items": [
+    {
+     "heure": "",
+     "lieu": "haneda",
+     "titre": "Arrivée à Haneda",
+     "type": "trajet"
+    },
+    {
+     "heure": "18:00",
+     "lieu": "shibuya",
+     "titre": "Première soirée au carrefour de Shibuya"
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Vieux Tokyo et cuisine",
+   "items": [
+    {
+     "heure": "08:30",
+     "lieu": "asakusa"
+    },
+    {
+     "heure": "10:30",
+     "lieu": "kappabashi"
+    },
+    {
+     "heure": "15:00",
+     "lieu": "akiba"
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Ghibli et jardins",
+   "items": [
+    {
+     "heure": "09:30",
+     "lieu": "gyoen"
+    },
+    {
+     "heure": "14:00",
+     "lieu": "ghibli",
+     "note": "Heure du billet à caler sur le créneau obtenu."
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Marché et art numérique",
+   "items": [
+    {
+     "heure": "08:00",
+     "lieu": "tsukiji"
+    },
+    {
+     "heure": "11:00",
+     "lieu": "teamlab"
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Excursion à Nikkō",
+   "items": [
+    {
+     "heure": "08:00",
+     "lieu": "nikko"
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Montagne le matin, Shibuya le soir",
+   "items": [
+    {
+     "heure": "07:30",
+     "lieu": "takao"
+    },
+    {
+     "heure": "16:00",
+     "lieu": "shibuya",
+     "titre": "Nintendo Tokyo puis Shibuya Sky au coucher du soleil"
+    }
+   ]
+  },
+  {
+   "etape": "tokyo",
+   "titre": "Excursion à Hakone",
+   "items": [
+    {
+     "heure": "08:00",
+     "lieu": "hakone"
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Cap sur les Alpes",
+   "items": [
+    {
+     "heure": "08:00",
+     "titre": "Train Shinjuku → Matsumoto",
+     "type": "trajet",
+     "duree": "2 h 40"
+    },
+    {
+     "heure": "14:00",
+     "lieu": "matsumoto"
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Kamikōchi",
+   "items": [
+    {
+     "heure": "07:00",
+     "lieu": "kamikochi"
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Traversée des Alpes",
+   "items": [
+    {
+     "heure": "07:30",
+     "lieu": "alpine",
+     "note": "Arrivée côté Toyama en fin d'après-midi, nuit à Toyama."
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Takayama",
+   "items": [
+    {
+     "heure": "09:00",
+     "titre": "Train Toyama → Takayama",
+     "type": "trajet",
+     "duree": "1 h 30"
+    },
+    {
+     "heure": "12:00",
+     "lieu": "takayama"
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Villages au toit de chaume",
+   "items": [
+    {
+     "heure": "07:30",
+     "lieu": "takayama",
+     "titre": "Marché du matin"
+    },
+    {
+     "heure": "11:00",
+     "lieu": "shirakawa"
+    },
+    {
+     "heure": "17:00",
+     "titre": "Bus Shirakawa-gō → Kanazawa",
+     "type": "trajet",
+     "duree": "1 h 15"
+    }
+   ]
+  },
+  {
+   "etape": "alpes",
+   "titre": "Kanazawa",
+   "items": [
+    {
+     "heure": "09:00",
+     "lieu": "kanazawa"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Cap sur Kyoto",
+   "items": [
+    {
+     "heure": "10:00",
+     "titre": "Train Kanazawa → Kyoto",
+     "type": "trajet",
+     "duree": "2 h 10"
+    },
+    {
+     "heure": "16:00",
+     "lieu": "kiyomizu",
+     "titre": "Premier tour à Gion"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Torii et temples",
+   "items": [
+    {
+     "heure": "07:00",
+     "lieu": "inari"
+    },
+    {
+     "heure": "14:00",
+     "lieu": "kiyomizu"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Arashiyama",
+   "items": [
+    {
+     "heure": "07:30",
+     "lieu": "arashiyama"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Nintendo et matcha à Uji",
+   "items": [
+    {
+     "heure": "10:00",
+     "lieu": "nintendo",
+     "note": "Créneau selon le tirage au sort."
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Nara",
+   "items": [
+    {
+     "heure": "09:00",
+     "lieu": "nara"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Pavillon d'or et Gion Matsuri",
+   "items": [
+    {
+     "heure": "09:00",
+     "lieu": "kinkaku"
+    },
+    {
+     "heure": "12:00",
+     "lieu": "nishiki"
+    },
+    {
+     "heure": "18:00",
+     "lieu": "kiyomizu",
+     "titre": "Soirée du Gion Matsuri (yoiyama)",
+     "note": "Les soirées ont lieu les 14, 15 et 16 juillet."
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Mario et Osaka",
+   "items": [
+    {
+     "heure": "08:30",
+     "lieu": "usj"
+    },
+    {
+     "heure": "19:00",
+     "lieu": "dotonbori"
+    }
+   ]
+  },
+  {
+   "etape": "kyoto",
+   "titre": "Départ",
+   "items": [
+    {
+     "heure": "",
+     "lieu": "kix",
+     "titre": "Vol retour depuis le Kansai",
+     "type": "trajet"
+    }
+   ]
+  }
+ ],
+ "idees": [
+  "kiso"
+ ]
+}

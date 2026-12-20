@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte du voyage au Japon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Japon 2027">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Carte satellite interactive d'un voyage en famille au Japon, avec une frise chronologique jour par jour à côté. Images satellite en vraies couleurs, relief en 3D, épingles numérotées par étape, filtres par envie et par voyageur, et calendrier familial lu en direct. Ressemble à une vue satellite façon Google Earth avec un carnet de route.">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel planner, calm and precise, night-mode like an earth viewer
+   IDEA a satellite globe beside a road-book timeline, one day per stop on the rail
+   PICTURE true-colour Sentinel-2 imagery of central Honshu with numbered pins and the day's path
+   COLOUR dark glass panel over the imagery; stages coral, jade, periwinkle; picks in gold
+   TYPE Inter for UI, Zen Kaku Gothic New for titles
+   LAYOUT laptop: timeline column left, map right; phone: map, then timeline, then calendar */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0e1114);--panel:light-dark(#ffffff,#14181d);--ink:light-dark(#15181c,#eef1f4);--mute:light-dark(#5d6670,#98a3ae);--line:light-dark(#e3e6ea,#262c33);--soft:light-dark(#f0f2f5,#1c2127);--gold:#f5b324;--acc:#7d8bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:420px minmax(0,1fr);height:max(620px,min(100svh,1040px))}
+.side{display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);overflow:hidden}
+.top{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.top h1{font:900 26px/1.05 "Zen Kaku Gothic New",Inter,sans-serif}
+.sub{color:var(--mute);font-size:13.5px;margin-top:4px}
+.stats{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.bar::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.search{margin-top:10px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:0 12px;height:42px}
+.search input{flex:1;border:0;background:none;font:16px Inter,sans-serif;color:var(--ink);outline:none;height:100%}
+.tl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 0 30px;contain:content}
+.stage{padding:18px 18px 4px;display:flex;align-items:baseline;gap:10px;cursor:pointer}
+.stage h2{font:900 19px "Zen Kaku Gothic New",Inter,sans-serif;color:var(--c)}
+.stage span{margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.sintro{padding:0 18px 4px;color:var(--mute);font-size:13px}
+.day{position:relative;padding:8px 18px 6px 58px;content-visibility:auto;contain-intrinsic-size:auto 160px}
+.day::before{content:"";position:absolute;left:31px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--c) 45%,transparent)}
+.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;margin:0 -18px 4px -58px;padding:8px 18px 8px 14px;background:var(--panel);cursor:pointer;border-radius:0}
+.dh .n{width:36px;height:36px;border-radius:12px;background:var(--c);color:#fff;font:700 14px Inter,sans-serif;display:grid;place-items:center;flex:none}
+.dh b{display:block;font-size:15px}
+.dh small{display:block;color:var(--mute);font-size:12.5px}
+.day.on .dh{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.it{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;margin-left:-8px;border-radius:10px;cursor:pointer}
+.it:hover,.it.on{background:var(--soft)}
+.it.dim{opacity:.32}
+.it::before{content:"";position:absolute;left:-31px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2.5px solid var(--c)}
+.it.pick::before{background:var(--gold);border-color:var(--gold)}
+.it.move::before{border-style:dashed}
+.it .h{font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.it b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
+.it small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.it .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--t) 18%,transparent);color:light-dark(color-mix(in srgb,var(--t) 70%,#000),var(--t))}
+.cal-ev::before{border-color:var(--acc)!important;background:var(--acc)!important}
+.ideas{margin:10px 18px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.ideas b{display:block;font-size:13px;margin-bottom:4px}
+.ideas button{border:0;background:none;padding:2px 0;color:var(--acc);font-weight:600;cursor:pointer;text-align:left}
+.note{padding:14px 18px;color:var(--mute);font-size:12.5px}
+.mapbox{position:relative;background:#182e48}
+#map{position:absolute;inset:0}
+.ctl{position:absolute;right:12px;bottom:36px;display:grid;gap:8px;z-index:2}
+.ctl button{min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:0;background:rgba(20,24,29,.88);color:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer;font-weight:700;font-size:13px;backdrop-filter:blur(6px)}
+.ctl button[aria-pressed=true]{background:#fff;color:#14181d}
+.card{position:absolute;left:12px;top:12px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:rgba(20,24,29,.94);color:#eef1f4;border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.45);z-index:3;backdrop-filter:blur(8px)}
+.card[hidden]{display:none}
+.ch{padding:14px 16px 10px;border-top:5px solid var(--c);border-radius:16px 16px 0 0}
+.ch h2{font:900 22px/1.1 "Zen Kaku Gothic New",Inter,sans-serif;padding-right:36px}
+.ch .jp{color:#aab4be;font-size:13.5px;margin-top:3px}
+.x{position:absolute;right:10px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:18px}
+.cb{padding:0 16px 16px;font-size:14px}
+.cb p{margin:8px 0 0}
+.cb .tip{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07)}
+.cb .tip strong{display:block;font-size:12.5px;margin-bottom:2px;color:#ffd27a}
+.cb .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cb .meta span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1)}
+.cb .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cb .acts a,.cb .acts button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.cb .acts .on{background:var(--gold);border-color:var(--gold);color:#2b1c00}
+.hd{position:absolute;left:12px;bottom:34px;z-index:3;display:flex;align-items:center;gap:10px;max-width:min(440px,calc(100% - 90px));padding:8px 8px 8px 14px;border-radius:14px;background:rgba(20,24,29,.9);color:#fff;font-size:13px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.hd[hidden]{display:none}
+.hd button{flex:none;border:0;border-radius:10px;background:#fff;color:#14181d;font-weight:700;font-size:13px;padding:8px 12px;cursor:pointer}
+.hd .x{background:transparent;color:#fff;padding:6px 8px}
+.hd.ok{background:rgba(22,120,74,.92)}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,24,29,.9);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:4}
+.maplibregl-ctrl-attrib{font-size:10.5px}
+.cal{border-top:1px solid var(--line);padding:clamp(24px,3vw,40px) max(2vw,16px) 48px;background:var(--panel)}
+.calhead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 20px;margin-bottom:14px}
+.calhead h2{font:900 clamp(24px,3vw,32px) "Zen Kaku Gothic New",Inter,sans-serif}
+.calhead p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.calhead .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.calhead select,.calhead button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.calhead select{font-size:16px}
+.status{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14px}
+.status.err{background:color-mix(in srgb,#ff5a5f 14%,transparent)}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px}
+.month h3{font-size:19px;font-weight:900;margin-bottom:8px;font-family:"Zen Kaku Gothic New",Inter,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid .dow{font-size:12.5px;color:var(--mute);padding:4px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600}
+.cd{min-height:84px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.cd.out{background:var(--soft)}
+.cd .n{font-size:12.5px;font-weight:600;color:var(--mute)}
+.cd.trip{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.cd.trip .n{color:var(--ink)}
+.ev{display:block;width:100%;text-align:left;font:500 12px/1.25 Inter,sans-serif;padding:3px 5px;border-radius:5px;border:0;border-left:3px solid var(--c,var(--mute));background:var(--soft);color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:62svh auto;height:auto}
+ .mapbox{order:-1;min-height:380px}
+ .side{border-right:0;overflow:visible}
+ .tl{overflow:visible}
+ .card{top:auto;bottom:12px;max-height:55%}
+ .ctl{bottom:auto;top:12px}
+}
+@media(max-width:600px){.months .cd{min-height:64px}.ev{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="top">
+<h1 id="title">Japon</h1>
+<div class="sub" id="subtitle"></div>
+<div class="stats" id="stats"></div>
+<div class="bar" id="stages" aria-label="Étapes"></div>
+<div class="bar" id="filters" aria-label="Filtres"></div>
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Rechercher un lieu ou une activité" autocomplete="off"></label>
+</div>
+<div class="tl" id="tl" aria-label="Frise chronologique"></div>
+</aside>
+<div class="mapbox" id="mapwrap">
+<div id="map" role="region" aria-label="Carte satellite"></div>
+<div class="card" id="card" hidden></div>
+<div class="ctl"><button id="b3d" aria-pressed="false" title="Relief en 3D">3D</button><button id="broads" aria-pressed="false" title="Afficher routes et trains">Routes</button><button id="bfit" title="Voir tout le voyage" aria-label="Voir tout le voyage"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="hd" id="hd" hidden role="status"></div>
+<div class="load" id="load">Chargement…</div>
+</div>
+</div>
+<section class="cal" id="cal">
+<div class="calhead"><div><h2>Le calendrier</h2><p>Lu en direct dans l'agenda Google « famille menu ». Les événements apparaissent aussi dans la frise.</p></div>
+<div class="act"><select id="calpick" aria-label="Choisir l'agenda" hidden></select><button id="calref">Rafraîchir</button></div></div>
+<div class="status" id="calstatus">Connexion à Google Agenda…</div>
+<div class="months" id="months"></div>
+</section>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script>
+{
+/* ================= utilitaires ================= */
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const pad2=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
+const raf=fn=>{let p=false;return(...a)=>{if(p)return;p=true;requestAnimationFrame(()=>{p=false;fn(...a)})}};
+/* ================= état ================= */
+let V=null,C=null,LIEUX=new Map(),ETAPES=new Map(),DAYS=[],ITEMS=[],map=null,mapReady=false;
+let sel=null,selDay=-1,envieF=null,whoF=null,q="",stars=new Set(),calEvents=[];
+try{stars=new Set(JSON.parse(localStorage.getItem("jp27stars")||"[]"))}catch(e){}
+const saveStars=()=>{try{localStorage.setItem("jp27stars",JSON.stringify([...stars]))}catch(e){}};
+/* ================= modèle : tout vient de data/voyage.json ================= */
+function buildModel(v){
+ V=v;LIEUX=new Map(v.lieux.map(l=>[l.id,l]));ETAPES=new Map(v.etapes.map(e=>[e.id,e]));
+ const [y,m,d]=v.debut.split("-").map(Number);DAYS=[];ITEMS=[];
+ const order=new Map();const cnt={};
+ v.jours.forEach((j,i)=>{const date=new Date(y,m-1,d+i);const day={i,date,key:dkey(date),etape:j.etape,titre:j.titre||"",items:[]};
+  (j.items||[]).forEach(it=>{const l=it.lieu?LIEUX.get(it.lieu):null;const o={day:i,heure:it.heure||"",lieu:l,titre:it.titre||(l?l.nom:""),type:it.type||(l&&l.type=="aeroport"?"trajet":"visite"),note:it.note||"",duree:it.duree||(l?l.duree:""),idx:ITEMS.length};
+   if(l&&l.type!="aeroport"&&!order.has(l.id)){cnt[l.etape]=(cnt[l.etape]||0)+1;order.set(l.id,cnt[l.etape])}
+   day.items.push(o);ITEMS.push(o)});
+  DAYS.push(day)});
+ for(const l of v.lieux)if(l.type!="aeroport"&&!order.has(l.id)){cnt[l.etape]=(cnt[l.etape]||0)+1;order.set(l.id,cnt[l.etape])}
+ for(const l of v.lieux){l.num=order.get(l.id)||0;l.days=DAYS.filter(dd=>dd.items.some(it=>it.lieu===l)).map(dd=>dd.i)}
+ const stageDays={};DAYS.forEach(dd=>{(stageDays[dd.etape]=stageDays[dd.etape]||[]).push(dd.i)});
+ for(const e of v.etapes){const ds=stageDays[e.id]||[];e.from=ds.length?Math.min(...ds):-1;e.to=ds.length?Math.max(...ds):-1}
+}
+const stageColor=id=>(ETAPES.get(id)||{}).couleur||"#888";
+const envieColor=k=>(V.envies[k]||{}).couleur||"#888";
+const fmtDay=d=>`${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+function visibleLieu(l){if(!l)return true;if(l.type=="aeroport")return true;
+ if(envieF&&!l.envies.includes(envieF))return false;
+ if(whoF){const w=V.voyageurs.find(x=>x.id==whoF);if(w&&!l.envies.some(e=>w.envies.includes(e)))return false}
+ if(q&&!norm(l.nom+" "+l.jp+" "+l.description).includes(q))return false;return true}
+function visibleItem(it){if(q&&!norm(it.titre+" "+(it.lieu?it.lieu.nom+" "+it.lieu.description:"")+" "+it.note).includes(q))return false;return it.lieu?visibleLieu(it.lieu):!(envieF||whoF)}
+/* ================= frise ================= */
+function renderHeader(){
+ $("title").textContent=V.titre;$("subtitle").textContent=`${fmtDay(DAYS[0].date)} → ${fmtDay(DAYS[DAYS.length-1].date)} ${DAYS[DAYS.length-1].date.getFullYear()} · ${V.sousTitre||""}`;
+ const nl=V.lieux.filter(l=>l.type!="aeroport").length;
+ $("stats").innerHTML=`<div><b>${DAYS.length}</b>jours</div><div><b>${V.etapes.length}</b>étapes</div><div><b>${nl}</b>lieux</div><div><b>${V.voyageurs.length}</b>voyageurs</div>`;
+ $("stages").innerHTML=V.etapes.map(e=>`<button class="chip" data-s="${esc(e.id)}" style="--c:${esc(e.couleur)}"><i></i>${esc(e.nom)}</button>`).join("");
+ renderFilters();
+}
+function renderFilters(){
+ $("filters").innerHTML=Object.entries(V.envies).map(([k,v])=>`<button class="chip" data-e="${esc(k)}" style="--c:${esc(v.couleur)}" aria-pressed="${envieF==k}"><i></i>${esc(v.nom)}</button>`).join("")+
+ V.voyageurs.map(w=>`<button class="chip" data-w="${esc(w.id)}" aria-pressed="${whoF==w.id}">Pour ${esc(w.nom.toLowerCase())}</button>`).join("");
+}
+function itemHtml(it){
+ const l=it.lieu,c=stageColor(DAYS[it.day].etape),pick=l&&(l.choix||stars.has(l.id));
+ const tags=l?l.envies.map(k=>`<span class="tag" style="--t:${esc(envieColor(k))}">${esc(V.envies[k]?.nom||k)}</span>`).join(""):"";
+ const sub=[l&&it.titre!==l.nom?l.nom:"",it.duree,it.note].filter(Boolean).map(esc).join(" · ");
+ return`<button class="it${pick?" pick":""}${it.type=="trajet"?" move":""}" data-i="${it.idx}" style="--c:${esc(c)}"><span class="h">${esc(it.heure.replace(":","h"))}</span><span><b>${pick?"★ ":""}${esc(it.titre)}</b>${sub?`<small>${sub}</small>`:""}${tags?`<span class="tags">${tags}</span>`:""}</span></button>`;
+}
+function renderTimeline(){
+ const parts=[];let last=null;
+ for(const d of DAYS){const e=ETAPES.get(d.etape)||{nom:d.etape,couleur:"#888"};
+  if(d.etape!==last){parts.push(`<div class="stage" data-s="${esc(d.etape)}" style="--c:${esc(e.couleur)}"><h2>${esc(e.nom)}</h2><span>J${e.from+1} à J${e.to+1}</span></div>${e.intro?`<div class="sintro">${esc(e.intro)}</div>`:""}`);last=d.etape}
+  const cal=calEvents.filter(ev=>dkey(ev.day)===d.key);
+  parts.push(`<section class="day" id="day-${d.i}" data-d="${d.i}" style="--c:${esc(e.couleur)}"><div class="dh" data-d="${d.i}"><span class="n">J${d.i+1}</span><span><b>${esc(d.titre)}</b><small>${fmtDay(d.date)}</small></span></div>${d.items.map(itemHtml).join("")}${cal.map(ev=>`<button class="it cal-ev" data-cal="${calEvents.indexOf(ev)}" style="--c:var(--acc)"><span class="h">${esc(ev.hm)}</span><span><b>${esc(ev.title)}</b><small>Agenda famille menu${ev.loc?" · "+esc(ev.loc):""}</small></span></button>`).join("")}</section>`);
+ }
+ const ideas=(V.idees||[]).map(id=>LIEUX.get(id)).filter(Boolean);
+ const unplanned=V.lieux.filter(l=>l.type!="aeroport"&&!l.days.length&&!ideas.includes(l));
+ const all=[...ideas,...unplanned];
+ if(all.length)parts.push(`<div class="ideas"><b>Idées pas encore placées</b>${all.map(l=>`<button data-l="${esc(l.id)}">${esc(l.nom)}</button>`).join("<br>")}</div>`);
+ parts.push(`<div class="note">${esc(V.note||"")}</div>`);
+ $("tl").innerHTML=parts.join("");applyFilterClasses();markSel();
+}
+function applyFilterClasses(){
+ const tl=$("tl");for(const b of tl.querySelectorAll(".it[data-i]")){b.classList.toggle("dim",!visibleItem(ITEMS[+b.dataset.i]))}
+ if(mapReady)map.getSource("places").setData(placesGeo());
+}
+function markSel(){
+ for(const b of $("tl").querySelectorAll(".it.on,.day.on"))b.classList.remove("on");
+ if(sel)for(const b of $("tl").querySelectorAll(".it[data-i]"))if(ITEMS[+b.dataset.i].lieu===sel)b.classList.add("on");
+ if(selDay>=0){const s=$("day-"+selDay);if(s)s.classList.add("on")}
+}
+$("tl").addEventListener("click",e=>{
+ const it=e.target.closest(".it[data-i]");if(it){const o=ITEMS[+it.dataset.i];selDay=o.day;if(o.lieu)selectLieu(o.lieu.id,true);else{showDay(o.day)}return}
+ const ce=e.target.closest(".it[data-cal]");if(ce){const ev=calEvents[+ce.dataset.cal];if(ev.place)selectLieu(ev.place,true);return}
+ const dh=e.target.closest(".dh");if(dh){if(sel)selectLieu(null);showDay(+dh.dataset.d);return}
+ const st=e.target.closest(".stage");if(st){fitStage(st.dataset.s);return}
+ const idl=e.target.closest(".ideas button");if(idl)selectLieu(idl.dataset.l,true);
+});
+$("stages").onclick=e=>{const b=e.target.closest("button");if(!b)return;fitStage(b.dataset.s);const first=DAYS.find(d=>d.etape==b.dataset.s);if(first)$("day-"+first.i)?.scrollIntoView({block:"start",behavior:"smooth"})};
+$("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e){envieF=envieF==b.dataset.e?null:b.dataset.e;whoF=null}else if(b.dataset.w){whoF=whoF==b.dataset.w?null:b.dataset.w;envieF=null}renderFilters();applyFilterClasses()};
+let qt=0;$("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{q=norm(e.target.value.trim());applyFilterClasses()},120)});
+/* ================= fiche lieu ================= */
+function renderCard(){
+ const c=$("card");if(!sel){c.hidden=true;return}
+ const l=sel,e=ETAPES.get(l.etape)||{};
+ const days=l.days.map(i=>`J${i+1} (${fmtDay(DAYS[i].date)})`).join(", ");
+ c.style.setProperty("--c",e.couleur||"#888");
+ c.innerHTML=`<div class="ch"><h2>${esc(l.nom)}</h2><div class="jp">${esc(l.jp)} · ${esc(e.nom||"")}</div><button class="x" id="cx" aria-label="Fermer">×</button></div>
+ <div class="cb"><div class="meta">${l.choix?'<span style="color:#ffd27a">★ Votre choix</span>':""}${l.envies.map(k=>`<span style="color:${esc(envieColor(k))}">${esc(V.envies[k]?.nom||k)}</span>`).join("")}${l.duree?`<span>⏱ ${esc(l.duree)}</span>`:""}</div>
+ ${days?`<p><b>Prévu :</b> ${esc(days)}</p>`:`<p><b>Pas encore placé dans le programme.</b></p>`}
+ <p>${esc(l.description)}</p>${l.conseil?`<div class="tip"><strong>Bon à savoir</strong>${esc(l.conseil)}</div>`:""}
+ ${l.type!="aeroport"?`<p style="color:#aab4be">Pour : ${esc(V.voyageurs.filter(w=>l.envies.some(x=>w.envies.includes(x))).map(w=>w.nom).join(", "))}</p>`:""}
+ <div class="acts">${l.type!="aeroport"?`<button id="cstar" class="${stars.has(l.id)?"on":""}" aria-pressed="${stars.has(l.id)}">${stars.has(l.id)?"★ On garde":"☆ On garde"}</button>`:""}<a href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}" target="_blank" rel="noopener">Google Maps ↗</a></div></div>`;
+ c.hidden=false;$("cx").onclick=()=>selectLieu(null);
+ const s=$("cstar");if(s)s.onclick=()=>{stars.has(l.id)?stars.delete(l.id):stars.add(l.id);saveStars();renderCard();renderTimeline()};
+}
+function selectLieu(id,fly){
+ const prev=sel;sel=id?LIEUX.get(id)||null:null;
+ if(mapReady){if(prev)map.setFeatureState({source:"places",id:prev._fid},{sel:false});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})}
+ renderCard();markSel();
+ if(sel&&fly&&map)map.flyTo({center:[sel.lon,sel.lat],zoom:Math.max(map.getZoom(),sel.etape=="tokyo"?13:12),padding:padding(),duration:1300,essential:true});
+ if(sel){const b=$("tl").querySelector(".it.on");if(b&&!fly)b.scrollIntoView({block:"nearest",behavior:"smooth"})}
+}
+/* ================= carte ================= */
+const padding=()=>matchMedia("(max-width:900px)").matches?{top:60,bottom:40,left:30,right:30}:{top:60,bottom:60,left:Math.min(400,innerWidth*.25),right:80};
+function placesGeo(){return{type:"FeatureCollection",features:V.lieux.map((l,i)=>{l._fid=i;return{type:"Feature",id:i,properties:{id:l.id,n:l.nom,num:l.type=="aeroport"?"":String(l.num),c:stageColor(l.etape),air:l.type=="aeroport"?1:0,pick:(l.choix||stars.has(l.id))?1:0,vis:visibleLieu(l)?1:0},geometry:{type:"Point",coordinates:[l.lon,l.lat]}}})}}
+function routeGeo(){const f=[];let prev=null;for(const d of DAYS){const e=ETAPES.get(d.etape);if(!e||!e.base)continue;if(prev&&prev.id!==e.id)f.push({type:"Feature",properties:{c:e.couleur},geometry:{type:"LineString",coordinates:[prev.base,e.base]}});prev=e}
+ const first=DAYS[0]?.items.find(it=>it.lieu)?.lieu,lastL=[...(DAYS[DAYS.length-1]?.items||[])].reverse().find(it=>it.lieu)?.lieu;
+ if(first&&DAYS[0])f.push({type:"Feature",properties:{c:stageColor(DAYS[0].etape)},geometry:{type:"LineString",coordinates:[[first.lon,first.lat],ETAPES.get(DAYS[0].etape).base]}});
+ if(lastL){const e=ETAPES.get(DAYS[DAYS.length-1].etape);f.push({type:"Feature",properties:{c:e.couleur},geometry:{type:"LineString",coordinates:[e.base,[lastL.lon,lastL.lat]]}})}
+ return{type:"FeatureCollection",features:f}}
+function dayGeo(i){const d=DAYS[i];if(!d)return{type:"FeatureCollection",features:[]};const pts=d.items.filter(it=>it.lieu).map(it=>[it.lieu.lon,it.lieu.lat]);
+ const uniq=pts.filter((p,k)=>!k||p[0]!==pts[k-1][0]||p[1]!==pts[k-1][1]);return{type:"FeatureCollection",features:uniq.length>1?[{type:"Feature",properties:{c:stageColor(d.etape)},geometry:{type:"LineString",coordinates:uniq}}]:[]}}
+function boundsOf(pts){let a=[180,90,-180,-90];for(const[x,y]of pts){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}return[[a[0],a[1]],[a[2],a[3]]]}
+function showDay(i){selDay=i;markSel();const d=DAYS[i];if(!d||!map)return;
+ if(mapReady)map.getSource("day").setData(dayGeo(i));
+ const pts=d.items.filter(it=>it.lieu).map(it=>[it.lieu.lon,it.lieu.lat]);if(!pts.length)return;
+ if(pts.length==1)map.flyTo({center:pts[0],zoom:12.5,padding:padding(),duration:1200});else map.fitBounds(boundsOf(pts),{padding:padding(),maxZoom:14,duration:1200})}
+function fitStage(id){const pts=V.lieux.filter(l=>l.etape==id).map(l=>[l.lon,l.lat]);if(pts.length&&map)map.fitBounds(boundsOf(pts),{padding:padding(),duration:1200,maxZoom:12})}
+/* --- imagerie satellite : blocs d'atlas chargés à la demande, cache LRU --- */
+const getF=p=>window.__INLINE&&p in window.__INLINE?Promise.resolve(new Response(window.__INLINE[p])):fetch(p);
+/* photos aériennes GSI de tout le Japon, lues à la volée (requêtes HTTP par plage) quand la page peut joindre Internet */
+const AER_URL="https://data.source.coop/smartmaps/japan-seamlessphoto/pmtiles/seamlessphoto512.pmtiles";let STREAM=false;const WEB=/[?&]web\b/.test(location.search)||location.protocol=="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname);
+async function canStream(){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);const r=await fetch(AER_URL,{headers:{Range:"bytes=0-126"},signal:c.signal});clearTimeout(t);return r.ok||r.status==206}catch(e){return false}}
+function mkAtlas(dir,max,bmOpts){const src={dir,idx:null,cache:new Map(),max,bmOpts};return src}
+function setIdx(src,idx){src.B=idx.B;src.T=idx.T||256;src.idx=new Map(Object.entries(idx.blocks).map(([k,h])=>[k,[parseInt(h.slice(0,8),16)>>>0,parseInt(h.slice(8),16)>>>0]]))}
+function hasTile(src,z,x,y){if(!src.idx)return false;const B=src.B,m=src.idx.get(`${z}/${x/B|0}/${y/B|0}`);if(!m)return false;const bit=(y%B)*B+(x%B);return bit<32?!!(m[1]>>>bit&1):!!(m[0]>>>(bit-32)&1)}
+/* atlas : fichiers compressés gardés en mémoire (léger), et seulement quelques atlas décodés (lourds) à la fois */
+function getBlob(src,k){const c=src.blobs||(src.blobs=new Map());let e=c.get(k);if(e){c.delete(k);c.set(k,e);return e}
+ e=getF(`${src.dir}/${k.replaceAll("/","-")}.webp`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});
+ c.set(k,e);e.catch(()=>c.delete(k));while(c.size>120)c.delete(c.keys().next().value);return e}
+function getAtlas(src,k){const c=src.cache;let e=c.get(k);if(e){c.delete(k);c.set(k,e);return e}
+ e=getBlob(src,k).then(b=>createImageBitmap(b,src.bmOpts));
+ c.set(k,e);e.catch(()=>c.delete(k));
+ while(c.size>src.max){const[ok,ov]=c.entries().next().value;c.delete(ok);ov.then(bm=>bm.close&&bm.close()).catch(()=>{})}
+ return e}
+const zxy=u=>{const m=u.match(/(\d+)\/(\d+)\/(\d+)$/);return[+m[1],+m[2],+m[3]]};
+function atlasProto(src){return async p=>{const[z,x,y]=zxy(p.url);if(!hasTile(src,z,x,y))throw new Error("no tile");const B=src.B;const bm=await getAtlas(src,`${z}/${x/B|0}/${y/B|0}`);
+ const T=src.T||256;return{data:await createImageBitmap(bm,(x%B)*T,(y%B)*T,T,T,src.bmOpts)}}}
+/* imagerie satellite et relief embarqués : blocs d'atlas chargés à la demande, cache LRU */
+const SAT=mkAtlas("sat",5),AER=mkAtlas("aer",4),DEMA=mkAtlas("dem",4,{premultiplyAlpha:"none",colorSpaceConversion:"none"});
+/* --- préchargement : cache LRU de tuiles en ligne, rempli aussi autour de l'écran pour anticiper les déplacements --- */
+let AERP=null,MASK=null;
+/* tuiles déjà vues gardées sur le téléphone (IndexedDB) : la carte marche ensuite sans réseau */
+const IDB=("indexedDB" in self)?new Promise(r=>{const q=indexedDB.open("carte-japon",1);q.onupgradeneeded=()=>q.result.createObjectStore("t");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):Promise.resolve(null);
+async function idbGet(k){const db=await IDB;if(!db)return null;return new Promise(r=>{try{const q=db.transaction("t").objectStore("t").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function idbPut(k,v){const db=await IDB;if(!db)return;try{db.transaction("t","readwrite").objectStore("t").put(v,k)}catch(e){}}const NET=new Map(),NET_MAX=600;let netBusy=0;const netQ=[];
+function netGet(kind,z,x,y,low){const k=kind+z+"/"+x+"/"+y;let p=NET.get(k);if(p){NET.delete(k);NET.set(k,p);return p}
+ p=new Promise((res,rej)=>{const job=()=>{netBusy++;idbGet(k).then(c=>c||(kind=="aer"?AERP.getZxy(z,x,y).then(r=>{if(!r||!r.data)throw new Error("no tile");return r.data}):fetch(HI.dem.url(z,x,y)).then(r=>{if(!r.ok)throw new Error("no tile");return r.arrayBuffer()})).then(b=>{idbPut(k,b);return b})).then(res,rej).finally(()=>{netBusy--;pump()})};
+  if(low)netQ.push(job);else job()});
+ NET.set(k,p);p.catch(()=>NET.delete(k));while(NET.size>NET_MAX)NET.delete(NET.keys().next().value);if(low)pump();return p}
+window._dbg=()=>({n:NET.size,busy:netBusy,q:netQ.length,stream:STREAM});function pump(){while(netBusy<6&&netQ.length)netQ.shift()()}
+async function aerTile(p){const[z,x,y]=zxy(p.url);const b=await netGet("aer",z,x,y);return{data:await createImageBitmap(new Blob([b]))}}
+const lon2x=(l,n)=>Math.floor((l+180)/360*n),lat2y=(a,n)=>{const r=a*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(r))/Math.PI)/2*n)};
+function tilesAround(z,f,maxN){const b=map.getBounds(),n=2**z,c=map.getCenter();const w=b.getEast()-b.getWest(),h=b.getNorth()-b.getSouth();
+ const x0=lon2x(b.getWest()-w*f,n),x1=lon2x(b.getEast()+w*f,n),y0=lat2y(Math.min(85,b.getNorth()+h*f),n),y1=lat2y(Math.max(-85,b.getSouth()-h*f),n);
+ const cx=lon2x(c.lng,n),cy=lat2y(c.lat,n),out=[];for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)out.push([z,x,y,(x-cx)**2+(y-cy)**2]);
+ return out.sort((a,b)=>a[3]-b[3]).slice(0,maxN)}
+function prefetch(){if(!map||!mapReady)return;netQ.length=0;const Z=map.getZoom();
+ const zA=Math.max(3,Math.min(17,Math.floor(Z))),jobs=[];
+ // photos : même niveau sur une zone 3x plus large, niveau suivant au centre (zoom probable), niveau précédent large
+ jobs.push(...tilesAround(zA,1,60));if(zA<17)jobs.push(...tilesAround(zA+1,.15,16));if(zA>3)jobs.push(...tilesAround(zA-1,2,30));
+ for(const[z,x,y]of jobs){if(STREAM)netGet("aer",z,x,y,true).catch(()=>{});else if(z>=13&&hasTile(AER,z,x,y))getBlob(AER,`${z}/${x/AER.B|0}/${y/AER.B|0}`).catch(()=>{})}
+ if(!STREAM){const zs=Math.max(5,Math.min(14,Math.round(Z)));for(const[z,x,y]of tilesAround(zs,1,40))if(hasTile(SAT,z,x,y))getBlob(SAT,`${z}/${x/SAT.B|0}/${y/SAT.B|0}`).catch(()=>{})}
+ if(map.getTerrain()&&STREAM){const zd=Math.max(3,Math.min(12,Math.floor(Z)));for(const[z,x,y]of tilesAround(zd,1,30))netGet("dem",z,x,y,true).catch(()=>{})}}
+/* --- vue détaillée (app de bureau) : photos aériennes du GSI japonais et relief fin, téléchargés à la demande et gardés en cache sur le disque --- */
+let DESK=null;
+const HI={gsi:{url:(z,x,y)=>`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`,ext:"jpg",type:"image/jpeg"},
+ dem:{url:(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,ext:"png",type:"image/png"}};
+const hiMem=new Map(),HI_MAX=800;let hiQ=[],hiT=0;
+function hiGet(kind,z,x,y,sig){const k=`${kind}/${z}/${x}/${y}`;let p=hiMem.get(k);if(p){hiMem.delete(k);hiMem.set(k,p);return p}
+ p=new Promise((res,rej)=>{hiQ.push({kind,z,x,y,k,res,rej,sig});if(hiQ.length>=32)hiFlush();else if(!hiT)hiT=setTimeout(hiFlush,12)});
+ hiMem.set(k,p);p.catch(()=>hiMem.delete(k));while(hiMem.size>HI_MAX)hiMem.delete(hiMem.keys().next().value);return p}
+async function hiFlush(){clearTimeout(hiT);hiT=0;const all=hiQ;hiQ=[];const batch=[];
+ for(const j of all){if(j.sig&&j.sig.aborted)j.rej(new Error("abort"));else batch.push(j)}if(!batch.length)return;
+ const miss=[];
+ await Promise.all(batch.map(async j=>{j.path=`${DESK.dir}/${j.k}.${HI[j.kind].ext}`;try{const b=await DESK.fs.readFile(j.path);if(b&&b.length){j.res(b);return}}catch(e){}miss.push(j)}));
+ const todo=miss.filter(j=>!(j.sig&&j.sig.aborted));for(const j of miss)if(!todo.includes(j))j.rej(new Error("abort"));if(!todo.length)return;
+ const args=["-s","-f","-L","--parallel","--parallel-max","16","--create-dirs","-m","25","--retry","1"];
+ for(const j of todo)args.push("-o",j.path,HI[j.kind].url(j.z,j.x,j.y));
+ await new Promise(r=>{try{const pr=DESK.cp.spawn(DESK.curl,args);pr.on("exit",r);pr.on("error",r)}catch(e){r()}});
+ await Promise.all(todo.map(async j=>{try{const b=await DESK.fs.readFile(j.path);if(b&&b.length)return j.res(b)}catch(e){}j.rej(new Error("no tile"))}))}
+async function gsiTile(p,ac){const[z,x,y]=zxy(p.url);const b=await hiGet("gsi",z,x,y,ac&&ac.signal);return{data:await createImageBitmap(new Blob([b],{type:"image/jpeg"}))}}
+let demCv=null;
+async function hdemTile(p,ac){const[z,x,y]=zxy(p.url);const b=p.url.startsWith("sdem")?await netGet("dem",z,x,y):await hiGet("dem",z,x,y,ac&&ac.signal);
+ const bm=await createImageBitmap(new Blob([b],{type:"image/png"}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
+ if(!demCv)demCv=new OffscreenCanvas(256,256).getContext("2d",{willReadFrequently:true});
+ demCv.drawImage(bm,0,0);bm.close();const im=demCv.getImageData(0,0,256,256),d=im.data;
+ for(let i=0;i<d.length;i+=4)if(d[i]<128){d[i]=128;d[i+1]=0;d[i+2]=0}
+ demCv.putImageData(im,0,0);return{data:await createImageBitmap(demCv.canvas)}}
+/* --- données vectorielles chargées seulement si on les demande --- */
+const prot=new pmtiles.Protocol();const loaded={};
+class MemSource{constructor(b,k){this.b=b;this.k=k}getKey(){return this.k}async getBytes(o,l){return{data:this.b.slice(o,o+l)}}}
+async function loadPm(name){if(!loaded[name])loaded[name]=getF(`data/${name}.txt`).then(r=>r.text()).then(t=>{prot.add(new pmtiles.PMTiles(new MemSource(b64(t.trim()),name)))});return loaded[name]}
+function style(){
+ const L=[];const s=o=>L.push(o);
+ s({id:"bg",type:"background",paint:{"background-color":"#182e48"}});
+ if(!STREAM||WEB)s({id:"sat",type:"raster",source:"sat",paint:{"raster-fade-duration":120,"raster-resampling":"linear"}});
+ s({id:"aer",type:"raster",source:"aer",paint:{"raster-fade-duration":100,"raster-resampling":"linear"}});
+ s({id:"mask",type:"fill",source:"mask",paint:{"fill-color":"#182e48","fill-antialias":false}});
+ s({id:"route-case",type:"line",source:"route",layout:{"line-cap":"round"},paint:{"line-color":"#000","line-opacity":["interpolate",["linear"],["zoom"],9,.35,11,0],"line-width":6,"line-blur":2}});
+ s({id:"route",type:"line",source:"route",layout:{"line-cap":"round"},paint:{"line-color":["get","c"],"line-width":["interpolate",["linear"],["zoom"],5,2.5,10,4],"line-dasharray":[1.4,1.4],"line-opacity":["interpolate",["linear"],["zoom"],9,1,11,0]}});
+ s({id:"day-case",type:"line",source:"day",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#000","line-opacity":.4,"line-width":8,"line-blur":2}});
+ s({id:"day",type:"line",source:"day",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["get","c"],"line-width":4}});
+ const lbl=(t,f,size,color,extra={})=>{for(const mz of [...new Set(C.labels.filter(x=>x[3]==t).map(x=>x[4]))])s({id:"lbl-"+t+mz,type:"symbol",source:"labels",filter:["all",["==",["get","t"],t],["==",["get","mz"],mz]],minzoom:mz,layout:Object.assign({"text-field":["get","n"],"text-font":[f],"text-size":size,"text-padding":4},extra),paint:{"text-color":color,"text-halo-color":"rgba(0,0,0,.75)","text-halo-width":1.6}})};
+ lbl("sea","NotoSansItalic",14,"#a9c8e6",{"text-letter-spacing":.1});lbl("water","NotoSansItalic",12.5,"#b7d4ee");lbl("peak","NotoSansItalic",12.5,"#f1e6cf");
+ lbl("hood","NotoSansMedium",13,"#e6e9ed");lbl("town","NotoSansMedium",["interpolate",["linear"],["zoom"],7,12.5,11,15],"#ffffff");lbl("city","NotoSansMedium",["interpolate",["linear"],["zoom"],5,14,10,19],"#ffffff");
+ s({id:"pin-halo",type:"circle",source:"places",paint:{"circle-radius":26,"circle-color":["get","c"],"circle-opacity":["case",["boolean",["feature-state","sel"],false],.35,0]}});
+ s({id:"pin",type:"circle",source:"places",paint:{"circle-radius":["interpolate",["linear"],["zoom"],5,["case",["boolean",["feature-state","sel"],false],12,7.5],10,["case",["boolean",["feature-state","sel"],false],17,13]],"circle-color":["case",["==",["get","air"],1],"#6b7280",["get","c"]],"circle-stroke-color":"#ffffff","circle-stroke-width":2.5,"circle-opacity":["case",["==",["get","vis"],1],1,.25],"circle-stroke-opacity":["case",["==",["get","vis"],1],1,.25]}});
+ s({id:"pin-num",type:"symbol",source:"places",minzoom:7.5,layout:{"text-field":["get","num"],"text-font":["NotoSansMedium"],"text-size":12.5,"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":"#fff","text-opacity":["case",["==",["get","vis"],1],1,.3]}});
+ s({id:"pin-star",type:"circle",source:"places",filter:["all",["==",["get","pick"],1],["==",["get","vis"],1]],minzoom:7.5,paint:{"circle-radius":5,"circle-color":"#f5b324","circle-stroke-color":"#fff","circle-stroke-width":1.5,"circle-translate":[10,-10],"circle-translate-anchor":"viewport"}});
+ s({id:"pin-lbl",type:"symbol",source:"places",filter:["==",["get","vis"],1],minzoom:8.5,layout:{"text-field":["get","n"],"text-font":["NotoSansMedium"],"text-size":13.5,"text-variable-anchor":["left","right","top","bottom"],"text-radial-offset":1.35,"text-justify":"auto","text-max-width":11,"symbol-sort-key":["case",["==",["get","pick"],1],1,2]},paint:{"text-color":"#fff","text-halo-color":"rgba(0,0,0,.8)","text-halo-width":2}});
+ return{version:8,glyphs:"glyph://{fontstack}/{range}",sources:{
+  sat:{type:"raster",tiles:["sat://{z}/{x}/{y}"],tileSize:256,minzoom:5,maxzoom:14,attribution:"Images : Copernicus Sentinel-2 (2023-2025), mosaïque maison"},
+  aer:STREAM?{type:"raster",tiles:["aers://{z}/{x}/{y}"],tileSize:512,minzoom:3,maxzoom:17,attribution:"Photos aériennes : 国土地理院 (GSI), CC BY 4.0"}:{type:"raster",tiles:["aer://{z}/{x}/{y}"],tileSize:512,minzoom:13,maxzoom:17,attribution:"Photos aériennes : 国土地理院 (GSI), CC BY 4.0"},
+  route:{type:"geojson",data:routeGeo()},day:{type:"geojson",data:{type:"FeatureCollection",features:[]}},
+  labels:{type:"geojson",data:{type:"FeatureCollection",features:C.labels.map(([n,x,y,t,mz])=>({type:"Feature",properties:{n,t,mz},geometry:{type:"Point",coordinates:[x,y]}}))}},
+  mask:{type:"geojson",data:MASK||{type:"FeatureCollection",features:[]},buffer:0,tolerance:1},
+  places:{type:"geojson",data:placesGeo()}},layers:L};
+}
+async function addRoads(){await Promise.all([loadPm("reg"),loadPm("city")]);if(map.getSource("vr"))return;
+ map.addSource("vr",{type:"vector",url:"pmtiles://reg",attribution:"© OpenStreetMap · Overture Maps"});map.addSource("vc",{type:"vector",url:"pmtiles://city"});
+ const rc=["match",["get","c"],"motorway","#ffcf5c","trunk","#ffe08a","rgba(255,255,255,.85)"],rw=["match",["get","c"],"motorway",1.3,"trunk",1.1,"primary",1,"secondary",.8,"tertiary",.7,.45];
+ for(const[src,mn,mx]of[["vr",0,12],["vc",11,24]]){
+  map.addLayer({id:"road-"+src,type:"line",source:src,"source-layer":"road",minzoom:mn,maxzoom:mx,layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":rc,"line-width":["interpolate",["exponential",1.6],["zoom"],6,["*",rw,.6],16,["*",rw,9]],"line-opacity":.85}},"route-case");
+  map.addLayer({id:"rail-"+src,type:"line",source:src,"source-layer":"rail",minzoom:mn,maxzoom:mx,paint:{"line-color":["match",["get","c"],"subway","#c8b8ff","#ff9c9c"],"line-width":["interpolate",["linear"],["zoom"],7,.8,14,2.4],"line-opacity":.9}},"route-case")}
+}
+async function boot(){
+ const [v,c,idx,fj,st,mk]=await Promise.all([getF("data/voyage.json").then(r=>r.json()),getF("data/carte.json").then(r=>r.json()),getF("sat/index.json").then(r=>r.json()),getF("data/fonts.json").then(r=>r.json()),WEB?true:canStream(),getF("data/masque.json").then(r=>r.json()).catch(()=>null)]);STREAM=st;MASK=mk;if(STREAM)AERP=new pmtiles.PMTiles(AER_URL);else{try{setIdx(AER,await getF("aer/index.json").then(r=>r.json()))}catch(e){}}
+ buildModel(v);C=c;renderHeader();renderTimeline();
+ setIdx(SAT,idx);
+ const fonts={};for(const k in fj)fonts[k]=b64(fj[k]);
+ maplibregl.addProtocol("glyph",async p=>{const k=decodeURIComponent(p.url.slice(8));const f=k.split("/")[0].split(",")[0],r=k.split("/").pop().replace(".pbf","");const b=fonts[f+"/"+r]||fonts["NotoSansMedium/"+r];if(!b)return{data:new ArrayBuffer(0)};return{data:b.slice(0)}});
+ maplibregl.addProtocol("sat",atlasProto(SAT));maplibregl.addProtocol("dema",atlasProto(DEMA));maplibregl.addProtocol("gsi",gsiTile);maplibregl.addProtocol("hdem",hdemTile);maplibregl.addProtocol("sdem",hdemTile);maplibregl.addProtocol("aer",atlasProto(AER));maplibregl.addProtocol("aers",aerTile);maplibregl.addProtocol("pmtiles",prot.tile);
+ map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true},fadeDuration:150,maxTileCacheZoomLevels:6,maxTileCacheSize:600,cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
+ window._map=map;map.on("error",e=>{const m=e&&e.error&&e.error.message||"";if(m!="no tile")console.error(e.error||e)});
+ map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
+ let pfT=0;map.on("moveend",()=>{clearTimeout(pfT);pfT=setTimeout(prefetch,150)});
+ map.on("click","pin",e=>{const f=e.features[0];if(f)selectLieu(f.properties.id,false)});
+ map.on("mouseenter","pin",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","pin",()=>map.getCanvas().style.cursor="");
+ bootCal();if(!STREAM)bootDesk();
+}
+/* --- relief 3D : relief embarqué (tout le Japon), ou relief fin dans l'app de bureau --- */
+let demKind=null,exBucket=-1;
+/* relief : fort vu de loin, puis il s'efface quand on zoome sur une ville (sinon les photos se déforment) */
+const EX=1.5,exFor=()=>EX;
+async function ensureDem(){const kind=DESK?"hdem":STREAM?"sdem":"dema";if(demKind==kind)return;
+ if(kind=="dema"&&!DEMA.idx)setIdx(DEMA,await getF("dem/index.json").then(r=>r.json()));
+ if(map.getTerrain())map.setTerrain(null);for(const id of["hs"])if(map.getLayer(id))map.removeLayer(id);for(const id of["dem","demhs"])if(map.getSource(id))map.removeSource(id);
+ const src={type:"raster-dem",tiles:[kind+"://{z}/{x}/{y}"],encoding:"terrarium",tileSize:256,minzoom:kind=="dema"?5:3,maxzoom:12,attribution:"Relief : Mapzen Terrain Tiles (AWS)"};
+ map.addSource("dem",src);map.addSource("demhs",Object.assign({},src,{attribution:undefined}));
+ map.addLayer({id:"hs",type:"hillshade",source:"demhs",layout:{visibility:"none"},paint:{"hillshade-exaggeration":.45,"hillshade-shadow-color":"rgba(0,0,0,.55)","hillshade-highlight-color":"rgba(255,255,255,.18)","hillshade-accent-color":"rgba(0,0,0,.25)"}},"mask");
+ demKind=kind}
+function setEx(force){if(!map.getTerrain())return;const z=map.getZoom(),b=exFor(z);if(b===exBucket&&!force)return;exBucket=b;map.setTerrain({source:"dem",exaggeration:b})}
+async function set3D(on){const bt=$("b3d");bt.setAttribute("aria-pressed",on);
+ if(on){bt.textContent="…";try{await ensureDem()}catch(e){console.error(e)}bt.textContent="3D";map.setLayoutProperty("hs","visibility","visible");map.setTerrain({source:"dem",exaggeration:exFor(map.getZoom())});exBucket=-1;setEx(true);
+  map.easeTo({pitch:62,bearing:map.getBearing()||-15,duration:1000})}
+ else{map.setTerrain(null);if(map.getLayer("hs"))map.setLayoutProperty("hs","visibility","none");map.easeTo({pitch:0,bearing:0,duration:700})}}
+$("b3d").onclick=()=>{if(map)set3D($("b3d").getAttribute("aria-pressed")!="true")};
+$("broads").onclick=async()=>{if(!map)return;const on=$("broads").getAttribute("aria-pressed")!="true";$("broads").setAttribute("aria-pressed",on);
+ if(on){$("broads").textContent="…";await addRoads();$("broads").textContent="Routes"}
+ for(const id of["road-vr","rail-vr","road-vc","rail-vc"])if(map.getLayer(id))map.setLayoutProperty(id,"visibility",on?"visible":"none")};
+$("bfit").onclick=()=>{if(!map)return;selectLieu(null);selDay=-1;markSel();if(mapReady)map.getSource("day").setData(dayGeo(-1));map.fitBounds(C.vue,{padding:padding(),duration:1200})};
+/* ================= vue détaillée dans l'app de bureau ================= */
+function hdSay(text,btn,fn,ok){const h=$("hd");h.hidden=!text;if(!text)return;h.className="hd"+(ok?" ok":"");h.innerHTML="";const t=document.createElement("span");t.textContent=text;h.append(t);
+ if(btn){const b=document.createElement("button");b.textContent=btn;b.onclick=fn;h.append(b)}
+ const x=document.createElement("button");x.className="x";x.setAttribute("aria-label","Fermer");x.textContent="×";x.onclick=()=>{h.hidden=true};h.append(x)}
+function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,256,256);gr.addColorStop(0,"#1d6b52");gr.addColorStop(1,"#14324f");g.fillStyle=gr;g.beginPath();g.roundRect(8,8,240,240,54);g.fill();
+ g.fillStyle="#ff5a5f";g.beginPath();g.arc(128,108,58,Math.PI,0);g.quadraticCurveTo(186,160,128,214);g.quadraticCurveTo(70,160,70,108);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(128,108,24,0,7);g.fill();return c.toDataURL("image/png")}
+async function startHi(desk){try{
+ const plat=await desk.os.platform(),home=await desk.os.homedir();
+ const dir=plat=="darwin"?home+"/Library/Caches/CarteJaponFamille":(await desk.os.tmpdir())+"/CarteJaponFamille";
+ await desk.fs.mkdir(dir,{recursive:true});DESK={fs:desk.fs,cp:desk.childProcess,dir,curl:plat=="darwin"?"/usr/bin/curl":"curl"};
+ const add=()=>{if(map.getSource("gsi"))return;map.addSource("gsi",{type:"raster",tiles:["gsi://{z}/{x}/{y}"],tileSize:256,minzoom:5,maxzoom:18,attribution:"Photos aériennes : GSI Japon (国土地理院)"});
+  map.addLayer({id:"gsi",type:"raster",source:"gsi",paint:{"raster-fade-duration":150}},map.getLayer("hs")?"hs":"mask");map.setMaxZoom(19);
+  if($("b3d").getAttribute("aria-pressed")=="true")ensureDem().then(()=>set3D(true))};
+ if(mapReady)add();else map.once("load",add);
+ hdSay("Vue détaillée activée : photos aériennes de tout le Japon, jusqu'au niveau de la rue.",null,null,true);setTimeout(()=>{if($("hd").classList.contains("ok"))$("hd").hidden=true},6000);
+}catch(e){console.error(e);hdSay("La vue détaillée n'a pas pu démarrer ("+String(e.message||e).slice(0,80)+").")}}
+async function bootDesk(){let desk=null;try{desk=await window.claude?.use?.("desktop")}catch(e){}
+ if(desk?.fs){desk.app?.dock?.setIcon(drawIcon()).catch(()=>{});
+  let st="unavailable";for(let i=0;i<6;i++){try{st=await desk.permissions.state("full-access")}catch(e){}if(st!="unavailable")break;await new Promise(r=>setTimeout(r,1500))}
+  if(st=="granted")return startHi(desk);
+  if(st=="prompt")return hdSay("Pour voir chaque rue et le relief fin, la carte doit pouvoir télécharger les photos aériennes.","Activer",async()=>{try{const r=await desk.permissions.request(["full-access"]);if(r["full-access"]=="granted")startHi(desk);else hdSay("Le Mac n'a pas autorisé le téléchargement des photos (état : "+r["full-access"]+"). La carte garde les photos intégrées.","Réglages",()=>desk.permissions.manage().then(()=>bootDesk()).catch(()=>{}))}catch(e){hdSay("Autorisation impossible : "+String(e.message||e).slice(0,80))}});
+  if(st=="denied")return hdSay("La vue détaillée a été refusée.","Autoriser",()=>desk.permissions.manage().then(()=>bootDesk()).catch(()=>{}));
+  return hdSay("La vue détaillée n'est pas disponible sur cet ordinateur.")}
+ let ist="unavailable";try{ist=await desk?.install?.state()}catch(e){}
+ if(ist=="available")return hdSay("Vue niveau rue et relief fin : installe la carte comme app.","Installer",async()=>{const r=await desk.install.request().catch(()=>"failed");if(r=="installed")hdSay("Installée : ouvre « Carte du voyage au Japon » dans tes apps.",desk.install.open?"Ouvrir":null,()=>desk.install.open())});
+ if(ist=="installed"&&desk.install.open)return hdSay("Vue niveau rue disponible dans l'app installée.","Ouvrir l'app",()=>desk.install.open().catch(()=>{}));
+}
+if(WEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ================= calendrier Google « famille menu » ================= */
+const SRV="Google Calendar",CANDS={cals:["list_calendars","list_gcal_calendars"],evs:["list_events","list_gcal_events"]};
+const say=(m,err)=>{const st=$("calstatus");st.hidden=!m;st.textContent=m||"";st.className="status"+(err?" err":"")};
+function matchPlace(e){const t=norm(e.title+" "+(e.loc||""));let best=null,bl=0;for(const l of V.lieux){for(const k of[norm(l.id),...norm(l.nom).split(/[^a-z0-9]+/).filter(w=>w.length>=5)]){if(k.length>bl&&t.includes(k)){best=l.id;bl=k.length}}}return best}
+function findArr(o,test,depth=0){if(depth>5||!o)return null;if(Array.isArray(o)){if(o.length&&typeof o[0]=="object"&&o.some(test))return o;for(const x of o){const r=findArr(x,test,depth+1);if(r)return r}return null}if(typeof o=="object")for(const k in o){const r=findArr(o[k],test,depth+1);if(r)return r}return null}
+const tval=v=>v==null?null:typeof v=="string"?v:(v.dateTime||v.date_time||v.date||null);
+function parseT(s){if(!s)return null;if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const[y,m,d]=s.split("-").map(Number);return{d:new Date(y,m-1,d),all:true}}const m=s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);if(!m)return null;return{d:new Date(+m[1],+m[2]-1,+m[3]),hm:`${m[4]}h${m[5]}`,all:false}}
+function normEvents(payload){const arr=findArr(payload,x=>x&&(x.start||x.startTime||x.start_time)&&(x.summary||x.title||x.name))||[];
+ return arr.map(e=>{const s=parseT(tval(e.start??e.startTime??e.start_time));if(!s)return null;const link=e.htmlLink||e.html_link||e.url||"";const ev={title:String(e.summary||e.title||e.name||"(sans titre)"),loc:typeof e.location=="string"?e.location:"",day:s.d,hm:s.all?"":s.hm,link:/^https:\/\//.test(link)?link:""};ev.place=matchPlace(ev);return ev}).filter(Boolean).sort((a,b)=>a.day-b.day||a.hm.localeCompare(b.hm))}
+let mcp=null,toolEv=null,evSchema=null,calId=null;
+const STOP=new Set(["needs_reauth","server_not_connected","selection_required","approval_required","not_granted","capability_disabled","capability_removed","held_export"]);
+function errMsg(e){switch(e?.code){case"needs_reauth":return"La connexion Google Agenda a expiré : reconnectez Google Calendar dans claude.ai, Réglages → Connecteurs.";case"server_not_connected":return"Google Calendar n'est pas connecté : ajoutez-le dans claude.ai, Réglages → Connecteurs.";case"selection_required":return"Plusieurs connecteurs Google Calendar : choisissez-en un quand claude.ai le demande, puis rafraîchissez.";case"approval_required":return"La page a besoin de votre accord pour lire Google Agenda. Cliquez sur Rafraîchir.";case"not_in_manifest":case"blocked_by_policy":return"La lecture de Google Agenda n'est pas autorisée pour cette page.";case"held_export":return e.message||"Les connecteurs ne sont pas disponibles sur cette vue.";case"server_unavailable":return"Google Agenda ne répond pas pour l'instant. Réessayez dans un moment.";default:return"Lecture de Google Agenda impossible ("+(e?.code||"erreur")+")."}}
+async function tryTools(names,inputs){let last;for(const n of names)for(const inp of inputs){try{return{n,r:await mcp.callTool(SRV,n,inp,{cache:false})}}catch(e){last=e;if(STOP.has(e?.code))throw e}}throw last}
+const keyOf=(sc,re)=>{const p=sc?.properties;return p?Object.keys(p).find(k=>re.test(k))||null:null};
+function range(){const a=DAYS[0].date,b=DAYS[DAYS.length-1].date;const f=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T00:00:00+09:00`;return[f(new Date(a.getFullYear(),a.getMonth(),1)),f(new Date(b.getFullYear(),b.getMonth()+1,1))]}
+function evInputs(id){const[a,b]=range();if(evSchema){const o={},ki=keyOf(evSchema,/calendar.?id/i),k0=keyOf(evSchema,/time.?min|start/i),k1=keyOf(evSchema,/time.?max|end/i),km=keyOf(evSchema,/max.?results|page.?size|limit/i),ks=keyOf(evSchema,/single.?events/i);if(ki)o[ki]=id;if(k0)o[k0]=a;if(k1)o[k1]=b;if(km)o[km]=250;if(ks)o[ks]=true;return[o]}
+ return[{calendar_id:id,time_min:a,time_max:b,max_results:250,single_events:true},{calendarId:id,timeMin:a,timeMax:b,maxResults:250,singleEvents:true},{calendar_id:id,time_min:a,time_max:b}]}
+function fillPick(list){const s=$("calpick");s.innerHTML=list.map(c=>`<option value="${esc(c.id)}"${c.id==calId?" selected":""}>${esc(c.name)}</option>`).join("");s.hidden=list.length<2}
+$("calpick").onchange=e=>{calId=e.target.value;try{localStorage.setItem("jp27cal",calId)}catch(x){}loadEvents()};
+async function loadCalendars(){const{r}=await tryTools(CANDS.cals,[{},{max_results:250}]);
+ const arr=findArr(r.payload,x=>x&&x.id&&(x.summary||x.name||x.summaryOverride))||[];const list=arr.filter(c=>c&&c.id).map(c=>({id:String(c.id),name:String(c.summaryOverride||c.summary||c.name||c.id)}));
+ let saved=null;try{saved=localStorage.getItem("jp27cal")}catch(x){}
+ const fam=list.find(c=>/famille/.test(norm(c.name))&&/menu/.test(norm(c.name)));calId=(saved&&list.some(c=>c.id==saved))?saved:fam?fam.id:null;fillPick(list);
+ if(!calId){if(list.length){calId=list[0].id;fillPick(list);say("Agenda « famille menu » introuvable : choisissez l'agenda à afficher.",true)}else throw{code:"tool_error"}}}
+async function loadEvents(){say("Lecture des événements…");
+ try{if(!evSchema)evSchema=await mcp.describeTool(SRV,toolEv||CANDS.evs[0]).then(d=>d.inputSchema).catch(()=>null);
+  const{n,r}=await tryTools(toolEv?[toolEv]:CANDS.evs,evInputs(calId));toolEv=n;calEvents=normEvents(r.payload);renderCal();renderTimeline();
+  say(calEvents.length?"":"Aucun événement pendant le voyage dans cet agenda pour l'instant.")}catch(e){say(errMsg(e),true)}}
+async function bootCal(){renderCal();try{mcp=await window.claude?.use?.("mcp")}catch(e){mcp=null}
+ if(!mcp){say("Le calendrier se remplit depuis Google Agenda quand la page est ouverte sur claude.ai avec le connecteur Google Calendar.");return}
+ try{await loadCalendars();await loadEvents()}catch(e){say(errMsg(e),true)}}
+$("calref").onclick=async()=>{if(!mcp){bootCal();return}try{if(!calId)await loadCalendars();await loadEvents()}catch(e){say(errMsg(e),true)}};
+function renderCal(){if(!DAYS.length)return;
+ const a=DAYS[0].date,b=DAYS[DAYS.length-1].date;const byDay=new Map(DAYS.map(d=>[d.key,d]));const evs={};calEvents.forEach(e=>{(evs[dkey(e.day)]=evs[dkey(e.day)]||[]).push(e)});
+ const months=[];for(let y=a.getFullYear(),m=a.getMonth();y<b.getFullYear()||(y==b.getFullYear()&&m<=b.getMonth());m==11?(m=0,y++):m++)months.push([y,m]);
+ $("months").innerHTML=months.map(([y,m])=>{const f=new Date(y,m,1),off=(f.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),cells=[];for(let i=0;i<off;i++)cells.push('<div class="cd out"></div>');
+  for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),td=byDay.get(k),c=td?stageColor(td.etape):"";
+   const chips=(td?td.items.filter(it=>it.lieu&&it.type!="trajet").slice(0,3).map(it=>`<button class="ev" style="--c:${esc(c)}" data-l="${esc(it.lieu.id)}">${esc(it.heure.replace(":","h"))} ${esc(it.titre)}</button>`):[]).concat((evs[k]||[]).map(e=>e.place?`<button class="ev" style="--c:var(--acc)" data-l="${esc(e.place)}">${esc(e.hm)} ${esc(e.title)}</button>`:e.link?`<a class="ev" style="--c:var(--acc)" href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.hm)} ${esc(e.title)}</a>`:`<span class="ev" style="--c:var(--acc)">${esc(e.hm)} ${esc(e.title)}</span>`));
+   cells.push(`<div class="cd${td?" trip":""}" ${c?`style="--c:${esc(c)}"`:""}><span class="n">${d}${td?` · J${td.i+1}`:""}</span>${chips.join("")}</div>`)}
+  while(cells.length%7)cells.push('<div class="cd out"></div>');
+  return`<div class="month"><h3>${MOIS[m][0].toUpperCase()+MOIS[m].slice(1)} ${y}</h3><div class="grid">${["lun","mar","mer","jeu","ven","sam","dim"].map(j=>`<div class="dow">${j}</div>`).join("")}${cells.join("")}</div></div>`}).join("")}
+$("months").onclick=e=>{const b=e.target.closest("button.ev");if(b&&b.dataset.l){selectLieu(b.dataset.l,true);$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"})}};
+boot().catch(e=>{const l=$("load");if(l)l.textContent="La carte n'a pas pu se charger ("+e.message+")."});
+}
+</script>
+</body>
+</html>
