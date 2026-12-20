@@ -456,6 +456,22 @@ async function openItin(l,from){const box=$("itin");if(!box)return;box.hidden=fa
  const far=mDist(A[0],A[1],l.lon,l.lat)>400000;
  box.querySelector(".ires").innerHTML=far?"Trop loin pour un trajet en train calculé ici.":`<div class="isum"><b>≈ ${fmtMin(r.min)}</b><span>${routeSummary(r)}</span></div><ol class="legs">${legsHtml(r)}</ol>
  <p class="inote">Durée estimée d'après le réseau ferré, sans les horaires. <a href="https://maps.apple.com/?saddr=${A[1]},${A[0]}&daddr=${l.lat},${l.lon}&dirflg=r" target="_blank" rel="noopener">Horaires exacts dans Plans</a></p>`}
+/* ================= bâtiments 3D texturés (PLATEAU, MLIT) dans les villes couvertes ================= */
+let PLT=null,deckOv=null,bldOn=true,bldLib=null;const GEOID=37;
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
+let DRACO_URL=null;
+function ensureBldLib(){if(!bldLib)bldLib=Promise.all([getF("data/plateau.json").then(r=>r.json()),fetch("lib/draco-worker.js").then(r=>r.text()).then(t=>{DRACO_URL=URL.createObjectURL(new Blob([`self.__DRACO_LIB=${JSON.stringify(new URL("lib/",location).href)};\n`+t],{type:"text/javascript"}))}),loadScript("lib/deck.min.js").then(()=>loadScript("lib/tiles3d.min.js"))]).then(([p])=>{PLT=p;
+ deckOv=new deck.MapboxOverlay({interleaved:true,layers:[],effects:[new deck.LightingEffect({amb:new deck.AmbientLight({color:[255,255,255],intensity:2.4}),sun:new deck.DirectionalLight({color:[255,250,240],intensity:1.3,direction:[-1,-3,-2]})})]});window._deckOv=deckOv;map.addControl(deckOv)});return bldLib}
+const bldLayers=new Map();
+async function updBuildings(){if(!mapReady||!STREAM)return;const z=map.getZoom();
+ if(!bldOn||z<14||!map.getTerrain()){if(deckOv)deckOv.setProps({layers:[]});return}
+ await ensureBldLib();const b=map.getBounds(),pad=.01;
+ const vis=PLT.filter(t=>t.b[0]<b.getEast()+pad&&t.b[2]>b.getWest()-pad&&t.b[1]<b.getNorth()+pad&&t.b[3]>b.getSouth()-pad).slice(0,6);
+ const layers=vis.map(t=>{let L=bldLayers.get(t.u);if(!L){L=new deck.Tile3DLayer({id:"b"+t.u.slice(-60),beforeId:"pin-halo",data:t.u,loader:loaders.Tiles3DLoader,opacity:1,
+  loadOptions:{useLocalLibraries:true,"3d-tiles":{loadGLTF:true},gltf:{excludeExtensions:{EXT_mesh_features:false,EXT_structural_metadata:false}},tileset:{maximumScreenSpaceError:6,throttleRequests:true,maxRequests:12,memoryCacheSizeMB:512},draco:{workerUrl:DRACO_URL},modules:{"draco_wasm_wrapper.js":new URL("lib/draco_wasm_wrapper.js",location).href,"draco_decoder.wasm":new URL("lib/draco_decoder.wasm",location).href}},
+  _subLayerProps:{scenegraph:{_lighting:"pbr"}},
+  onTileLoad:tile=>{for(const mt of tile?.content?.gltf?.materials||[]){const pb=mt.pbrMetallicRoughness||(mt.pbrMetallicRoughness={});if(!pb.baseColorTexture)pb.baseColorFactor=[.78,.79,.82,1]}for(const m of tile?.content?.gltf?.meshes||[])for(const pr of m.primitives||[])for(const k of Object.keys(pr.attributes||{}))if(k.startsWith("_")||pr.attributes[k]?.size===1)delete pr.attributes[k]}});bldLayers.set(t.u,L)}return L});
+ deckOv.setProps({layers})}
 /* ================= carte ================= */
 const padding=()=>PHONE.matches?{top:($("sat")?.offsetHeight||0)+30,bottom:Math.min(innerHeight*.5,(sel&&!$("card").hidden?$("card").offsetHeight:sheetH())+20),left:24,right:66}:{top:60,bottom:60,left:420+(sel?380:0),right:80};
 function placesGeo(){return{type:"FeatureCollection",features:V.lieux.map((l,i)=>{l._fid=i;return{type:"Feature",id:i,properties:{id:l.id,n:l.nom,num:l.type=="aeroport"?"":String(l.num),c:stageColor(l.etape),air:l.type=="aeroport"?1:0,pick:(l.choix||stars.has(l.id))?1:0,vis:visibleLieu(l)?1:0},geometry:{type:"Point",coordinates:[l.lon,l.lat]}}})}}
@@ -597,9 +613,9 @@ async function boot(){
  const fonts={};for(const k in fj)fonts[k]=b64(fj[k]);
  maplibregl.addProtocol("glyph",async p=>{const k=decodeURIComponent(p.url.slice(8));const f=k.split("/")[0].split(",")[0],r=k.split("/").pop().replace(".pbf","");const b=fonts[f+"/"+r]||fonts["NotoSansMedium/"+r];if(!b)return{data:new ArrayBuffer(0)};return{data:b.slice(0)}});
  maplibregl.addProtocol("sat",atlasProto(SAT));maplibregl.addProtocol("dema",atlasProto(DEMA));maplibregl.addProtocol("gsi",gsiTile);maplibregl.addProtocol("hdem",hdemTile);maplibregl.addProtocol("sdem",hdemTile);maplibregl.addProtocol("mdem",hdemTile);maplibregl.addProtocol("aer",atlasProto(AER));maplibregl.addProtocol("aers",aerTile);maplibregl.addProtocol("pmtiles",prot.tile);
- map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true},fadeDuration:150,maxTileCacheZoomLevels:6,maxTileCacheSize:600,cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
+ map=new maplibregl.Map({container:"map",style:style(),bounds:C.vue,maxBounds:[[125,26],[150,46.5]],minZoom:4.5,maxZoom:19,attributionControl:{compact:true,customAttribution:"Bâtiments 3D : Project PLATEAU (国土交通省)"},fadeDuration:150,maxTileCacheZoomLevels:6,maxTileCacheSize:600,cancelPendingTileRequestsWhileZooming:false,refreshExpiredTiles:false});
  window._map=map;map.on("error",e=>{const m=e&&e.error&&e.error.message||"";if(m!="no tile")console.error(e.error||e)});
- map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();showTransit(true);map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
+ map.on("load",()=>{mapReady=true;document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e=>e.classList.remove("maplibregl-compact-show"));$("load").remove();showTransit(true);map.on("moveend",raf(()=>updBuildings().catch(e=>console.error(e))));updBuildings();map.fitBounds(C.vue,{padding:padding(),duration:0});if(sel)map.setFeatureState({source:"places",id:sel._fid},{sel:true})});
  let pfT=0;map.on("moveend",()=>{clearTimeout(pfT);pfT=setTimeout(prefetch,150)});
  map.on("click","pin",e=>{const f=e.features[0];if(f)selectLieu(f.properties.id,false)});
  map.on("mouseenter","pin",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","pin",()=>map.getCanvas().style.cursor="");
@@ -608,7 +624,7 @@ async function boot(){
 /* --- relief 3D : relief embarqué (tout le Japon), ou relief fin dans l'app de bureau --- */
 let demKind=null,exBucket=-1;
 /* relief : fort vu de loin, puis il s'efface quand on zoome sur une ville (sinon les photos se déforment) */
-const EX=1.5,exFor=()=>EX;
+const EX=1,exFor=()=>EX;
 async function ensureDem(){const kind=DESK?"hdem":STREAM?(await mtnOk()?"mdem":"sdem"):"dema";if(demKind==kind)return;
  if(kind=="dema"&&!DEMA.idx)setIdx(DEMA,await getF("dem/index.json").then(r=>r.json()));
  if(map.getTerrain())map.setTerrain(null);for(const id of["hs"])if(map.getLayer(id))map.removeLayer(id);for(const id of["dem","demhs"])if(map.getSource(id))map.removeSource(id);
@@ -621,7 +637,7 @@ async function set3D(on){const bt=$("b3d");bt.setAttribute("aria-pressed",on);
  if(on){bt.textContent="…";try{await ensureDem()}catch(e){console.error(e)}bt.textContent="3D";map.setLayoutProperty("hs","visibility","visible");map.setTerrain({source:"dem",exaggeration:exFor(map.getZoom())});exBucket=-1;setEx(true);
   map.easeTo({pitch:62,bearing:map.getBearing()||-15,duration:1000})}
  else{map.setTerrain(null);if(map.getLayer("hs"))map.setLayoutProperty("hs","visibility","none");map.easeTo({pitch:0,bearing:0,duration:700})}}
-$("b3d").onclick=()=>{if(map)set3D($("b3d").getAttribute("aria-pressed")!="true")};
+$("b3d").onclick=async()=>{if(map){await set3D($("b3d").getAttribute("aria-pressed")!="true");updBuildings().catch(e=>console.error(e))}};
 $("broads").onclick=()=>{if(map)showTransit(!trLayer)};
 $("bfit").onclick=()=>{if(!map)return;selectLieu(null);selDay=-1;markSel();if(mapReady)map.getSource("day").setData(dayGeo(-1));map.fitBounds(C.vue,{padding:padding(),duration:1200})};
 /* ================= vue détaillée dans l'app de bureau ================= */
